@@ -260,9 +260,15 @@ change to the settings applies within a second ([safety.md](safety.md)).
   session is creating can't be left part way: `quit` then answers once the world's loading progress shows, and the game
   closes once it has loaded.
 - `respawn`: respawns from the death screen.
-- `create world <name> [flat|void|normal] …`: a new world with cheats on, joined when ready (by default flat,
-  peaceful and creative). A name taken fails with `err exists`, unless a creation cut short (the game closed or killed
-  while it ran) left the folder, without `level.dat`; that folder is replaced.
+- `create world <name> [flat|void|normal] …`: a new world with cheats on, joined when ready (by default flat, peaceful
+  and creative). A name taken fails with `err exists`, unless a creation cut short (the game closed or killed while it
+  ran) left the folder, without `level.dat`; that folder is replaced. `rule:<name>=<value>` sets a game rule by its name
+  in this version or by its name across 1.21.11, which renamed the camelCase rules to snake_case ids:
+  `rule:doDaylightCycle=false` and `rule:advance_time=false` both stop the day on every version. Where the rename turned
+  a rule around, the value is inverted (`disableRaids=true` is `raids=false`); `doFireTick` false or true is a
+  `fire_spread_radius_around_player` of 0 or 128, and the other way a radius of 0 is `doFireTick=false` and any other
+  `true`. A rule known by neither name, or a value it doesn't take, fails with `err syntax` before the world is made;
+  `create world` answers once the rules are set.
 - `snapshot save|restore|delete <name>`, `snapshot list`: saves and restores a world's state. Joining a world with
   experimental settings again, `snapshot save` and `restore` meet the game's question as `join world` does.
 - `delete world <folder>`: test worlds only, including one whose creation was cut short.

@@ -8,6 +8,10 @@
 - **Which builds are loaded:** `mods [match=]` lists each loaded mod with its version, its file and the file's SHA-256
   as the game loaded it, and `changed` when the jar on disk was replaced since, so a harness can tell the client runs
   the build under test. `endpoint.json` lists the same mods, without hashes.
+- **Fixes:** `create world`'s game rules work on every version. From 1.21.11 a camelCase rule such as
+  `rule:doDaylightCycle=false` set nothing and still answered ok; a rule now takes either its old or its new name on
+  every version, a rule or value the game doesn't know fails with `err syntax` before the world is made, and `create
+  world` answers once the rules are set.
 
 ## 1.4.2 (2026-11-22)
 
