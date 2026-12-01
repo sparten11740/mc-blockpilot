@@ -1324,7 +1324,8 @@ def check_camera_lens(game_dir):
                               "camera reset; server as=player setblock ~5 ~1 ~5 minecraft:air; option reset")
     problems = []
     wide, narrow = means(output, "wide"), means(output, "narrow")
-    if not (narrow[0] > narrow[1] + 60 and narrow[0] > narrow[2] + 60) or wide[0] > wide[2] + 60:
+    # Red by its share, not its brightness: the test world's day stands still at dawn, which 1.21.11 on draws dark.
+    if not narrow[0] > 2 * max(narrow[1], narrow[2]) or wide[0] > 2 * max(wide[1], wide[2]):
         problems.append(f"the narrow view {narrow} isn't red, or the wide one {wide} is")
     left, right = means(output, "left"), means(output, "right")
     rolled = re.search(r"^ok pos .*\bcam:-?[\d.]+/-?[\d.]+/(-?[\d.]+)", output, re.MULTILINE)
