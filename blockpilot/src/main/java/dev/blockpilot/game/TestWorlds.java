@@ -1,5 +1,10 @@
 package dev.blockpilot.game;
 
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.blockpilot.api.Action;
 import dev.blockpilot.api.ArgType;
 import dev.blockpilot.api.Args;
@@ -15,17 +20,23 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
 //? if <1.21.11 {
 import net.minecraft.world.level.GameRules;
-//?} else if <26.1 {
-/*import net.minecraft.world.level.gamerules.GameRules;
+//?} else {
+/*import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
+import net.minecraft.world.level.gamerules.GameRules;
 *///?}
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -51,10 +62,13 @@ final class TestWorlds {
                 List.of("peaceful", "easy", "normal", "hard"))
             .option("mode", "the game mode (default creative)",
                 List.of("creative", "survival", "adventure", "spectator")).option("seed", "the world seed")
-            .option("rule:*", "a game rule, e.g. rule:doDaylightCycle=false")
-            .help("a new world with cheats on, joined when ready (defaults flat, peaceful, creative). A name taken "
-                + "fails with err exists, unless a creation cut short left its folder, which is replaced")
-            .example("create world mymod-test flat peaceful rule:doDaylightCycle=false"));
+            .option("rule:*", "a game rule by its name here or across the 1.21.11 rename, e.g. "
+                + "rule:advance_time=false or rule:doDaylightCycle=false")
+            .help("a new world with cheats on, joined when ready and its rules set (defaults flat, peaceful, "
+                + "creative). A name taken fails with err exists, unless a creation cut short left its folder, which "
+                + "is replaced; a rule this version knows by neither name, or a value it doesn't take, fails with err "
+                + "syntax first")
+            .example("create world mymod-test flat peaceful rule:advance_time=false"));
     }
 
     static Path savesDir() {
@@ -133,6 +147,11 @@ final class TestWorlds {
         } else if (Files.exists(folder)) {
             throw new CommandException("exists", name);
         }
+        List<GameRuleNames.Rule> resolved = new ArrayList<>();
+        Map<String, GameRuleNames.Kind> known = rules.isEmpty() ? Map.of() : knownRules();
+        for (Map.Entry<String, String> rule : rules.entrySet()) {
+            resolved.add(GameRuleNames.resolve(rule.getKey(), rule.getValue(), known));
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != null) {
             SessionCommands.disconnect();
@@ -177,7 +196,7 @@ final class TestWorlds {
         /*});
         *///?}
         return new Action() {
-            private boolean rulesSent;
+            private CompletableFuture<List<String>> applied;
 
             @Override
             public Result tick() throws CommandException {
@@ -187,13 +206,16 @@ final class TestWorlds {
                     && Screens.type(ClientScreens.current()).equals("loading")) {
                     return null;
                 }
-                if (!rulesSent) {
-                    rulesSent = true;
-                    for (Map.Entry<String, String> rule : rules.entrySet()) {
-                        String command = "gamerule " + rule.getKey() + " " + rule.getValue();
-                        server.execute(() -> server.getCommands().performPrefixedCommand(
-                            server.createCommandSourceStack().withSuppressedOutput(), command));
-                    }
+                if (applied == null) {
+                    applied = resolved.isEmpty() ? CompletableFuture.completedFuture(List.of())
+                        : server.submit(() -> apply(server, resolved));
+                }
+                if (!applied.isDone()) {
+                    return null;
+                }
+                List<String> refused = applied.join();
+                if (!refused.isEmpty()) {
+                    throw new CommandException("command_failed", String.join("; ", refused));
                 }
                 return Result.ok(new Fields().put("joined", name, "joined " + name));
             }
@@ -203,5 +225,63 @@ final class TestWorlds {
                 return "create";
             }
         };
+    }
+
+    /** The game rules this version knows, each with what its value may be. */
+    private static Map<String, GameRuleNames.Kind> knownRules() {
+        Map<String, GameRuleNames.Kind> known = new HashMap<>();
+        //? if <1.21.11 {
+        GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
+            @Override
+            public <T extends GameRules.Value<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
+                known.put(key.getId(), kind(type.createArgument("value").getType()));
+            }
+        });
+        //?} else {
+        /*new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()).visitGameRuleTypes(new GameRuleTypeVisitor() {
+            @Override
+            public <T> void visit(GameRule<T> rule) {
+                known.put(rule.id(), kind(rule.argument()));
+            }
+        });
+        *///?}
+        return known;
+    }
+
+    /** What a rule's argument takes, as an error names it, and whether a value parses as it in full. */
+    private static GameRuleNames.Kind kind(ArgumentType<?> argument) {
+        String takes;
+        if (argument instanceof BoolArgumentType) {
+            takes = "true or false";
+        } else if (argument instanceof IntegerArgumentType whole) {
+            takes = "a whole number" + (whole.getMinimum() == Integer.MIN_VALUE ? "" : " from " + whole.getMinimum())
+                + (whole.getMaximum() == Integer.MAX_VALUE ? "" : " to " + whole.getMaximum());
+        } else {
+            takes = "a value like " + String.join(" or ", argument.getExamples());
+        }
+        return new GameRuleNames.Kind(takes, value -> {
+            StringReader reader = new StringReader(value);
+            try {
+                argument.parse(reader);
+                return !reader.canRead();
+            } catch (CommandSyntaxException e) {
+                return false;
+            }
+        });
+    }
+
+    /** Sets each rule by command on the server thread, and returns what the game refused. */
+    private static List<String> apply(MinecraftServer server, List<GameRuleNames.Rule> rules) {
+        List<String> refused = new ArrayList<>();
+        var source = server.createCommandSourceStack().withSuppressedOutput();
+        for (GameRuleNames.Rule rule : rules) {
+            String command = "gamerule " + rule.name() + " " + rule.value();
+            try {
+                server.getCommands().getDispatcher().execute(command, source);
+            } catch (CommandSyntaxException e) {
+                refused.add(command + ": " + e.getMessage());
+            }
+        }
+        return refused;
     }
 }
