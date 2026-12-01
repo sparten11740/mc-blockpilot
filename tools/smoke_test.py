@@ -193,6 +193,18 @@ def version_steps(version):
             ("a held key is seen when the game polls for it", *polled_key)]
 
 
+def test_world_rules(version):
+    """The test world's rules by an old name, a new one and one the 1.21.11 rename turned around, with the command
+    that reads them back under this version's own names and what it answers (26.3 drops the colon)."""
+    if version >= (1, 21, 11):
+        rules = (["advance_time", "spawn_mobs", "raids"], ["false", "false", "false"])
+    else:
+        rules = (["doDaylightCycle", "doMobSpawning", "disableRaids"], ["false", "false", "true"])
+    return ("rule:doDaylightCycle=false rule:spawn_mobs=false rule:disableRaids=true",
+            "; ".join(f"server gamerule {rule}" for rule in rules[0]),
+            [rf"{rule} is currently set to:? {value}$" for rule, value in zip(*rules)])
+
+
 def means(output, name):
     """The mean red, green and blue a `pixels` reply gives for a named part of the frame."""
     match = re.search(rf"\b{name} rgb=([\d.]+),([\d.]+),([\d.]+)", output)
@@ -1478,13 +1490,18 @@ def main():
     parser.add_argument("--baritone", action="store_true",
                         help="Baritone is installed in this game: run only the check of walks through it")
     args = parser.parse_args()
-    use_names_of(game_version(args.game_dir))
+    version = game_version(args.game_dir)
+    use_names_of(version)
     world = f"smoke-{int(time.time())}"
+    rule_options, rule_query, rule_answers = test_world_rules(version)
     give = "; ".join(f"server give @p minecraft:{item}" for item in
                      ["oak_log 4", "iron_sword", "shield", "iron_helmet", "cobblestone 16"])
     steps = [
-        ("create a test world", f"create world {world} flat peaceful rule:doDaylightCycle=false",
-         [r"ok joined " + world]),
+        ("create a test world", f"create world {world} flat peaceful {rule_options}; {rule_query}",
+         [r"ok joined " + world, *rule_answers]),
+        ("an unknown game rule fails before a world is made",
+         f"?create world {world}-rule rule:noSuchRule=true; status; worlds",
+         [r"^err syntax unknown game rule noSuchRule$", r"^ok pos ", f"!{world}-rule"], True),
         ("status", "wait 1s; status", [r"ok pos -?\d", r"overworld"]),
         ("help", "help; help goto; help errors; help server; help wait; help sound; help record; help create; "
                  "help quit; help client; help mods",
@@ -1655,7 +1672,7 @@ def main():
          [r"rebuilds/s=(0\.[1-9]|[1-9])", r"^  renderer chest ", r"^  entity renderer cow ",
           r"^  particle render flame ", r"^  particle tick flame "]),
         ("snapshot", "snapshot save s1; snapshot list; snapshot restore s1", [r"saved s1", r"restored s1"]),
-    ] + version_steps(game_version(args.game_dir))
+    ] + version_steps(version)
     if args.baritone:
         # goto and mine walk through Baritone here, which the other steps don't expect.
         steps = [step for step in steps if step[0] == "create a test world"]
