@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5.0 (unreleased)
+## 1.5.0 (2026-12-02)
 
 - **What the client is:** `client` names the Minecraft, loader, Blockpilot, API, Java and OS versions, the GPU backend
   (`backend=opengl|vulkan`, with `asked=` from 26.2 for the graphics API the options ask for), the GPU, its vendor and
