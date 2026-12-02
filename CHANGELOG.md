@@ -6,6 +6,7 @@
   `blockpilot-1.6.0-alpha.1+26.4-pre-3-fabric.jar`, on GitHub only. It accepts later 26.4 pre-releases and the release,
   though a later pre-release can break it. Every command answers as on 26.3, and `client` and `endpoint.json` give the
   game's version id, `26.4-pre-3`, as they give a release's.
+- **The other targets** answer as in 1.5.0; their jars are built with Fabric Loom 1.19.7.
 
 ## 1.5.0 (2026-12-02)
 
