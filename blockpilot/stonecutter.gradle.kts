@@ -46,7 +46,7 @@ stonecutter parameters {
     rename("1.21.11", "dimension().location()", "dimension().identifier()")
     rename("1.21.11", "key.location()", "key.identifier()")
     rename("1.21.11", "sound.getLocation()", "sound.getIdentifier()")
-    rename("1.21.11", "getCurrentVersion().getName()", "getCurrentVersion().name()")
+    rename("1.21.11", "getCurrentVersion().getId()", "getCurrentVersion().id()")
     rename("1.21.11", ".getSharedSpawnPos()", ".getRespawnData().pos()")
     rename("26.1", "level.getDayTime()", "level.getOverworldClockTime()")
     // 26.1 moved the level's render states into a package of their own.

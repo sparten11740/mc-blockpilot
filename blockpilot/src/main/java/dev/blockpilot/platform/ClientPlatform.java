@@ -184,8 +184,9 @@ public final class ClientPlatform {
         return services().modVersion();
     }
 
+    /** The game's version id: a release's name, or a pre-release's such as 26.4-pre-3, which has no spaces. */
     public static String minecraftVersion() {
-        return SharedConstants.getCurrentVersion().getName();
+        return SharedConstants.getCurrentVersion().getId();
     }
 
     public static boolean isModLoaded(String modId) {
