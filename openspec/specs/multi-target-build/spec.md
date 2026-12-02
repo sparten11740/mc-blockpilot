@@ -13,12 +13,13 @@ The build SHALL produce one mod jar for each configured `<minecraft>-<loader>`
 target from a single shared source tree. The targets are `1.20.1-fabric`,
 `1.20.1-forge`, `1.21.1-neoforge`, `1.21.1-fabric`, `1.21.11-neoforge`,
 `1.21.11-fabric`, `26.1-neoforge`, `26.1-fabric`, `26.1-vanilla`,
-`26.2-neoforge`, `26.2-fabric`, `26.2-vanilla`, `26.3-neoforge`, `26.3-fabric`
-and `26.3-vanilla`. The `-vanilla` targets run without a mod loader.
+`26.2-neoforge`, `26.2-fabric`, `26.2-vanilla`, `26.3-neoforge`, `26.3-fabric`,
+`26.3-vanilla` and `26.4-fabric`. The `-vanilla` targets run without a mod
+loader.
 
 #### Scenario: Full build produces every target
 - **WHEN** a developer runs the root build task
-- **THEN** a jar is produced for each of the fifteen targets
+- **THEN** a jar is produced for each of the sixteen targets
 - **AND** each jar's file name includes the mod version, the Minecraft version
   and the loader (e.g. `blockpilot-0.1.0+26.1.2-fabric.jar`,
   `blockpilot-0.1.0+26.3-vanilla.jar`)
@@ -56,6 +57,11 @@ and `26.3-vanilla`. The `-vanilla` targets run without a mod loader.
 #### Scenario: 26.3 jar on 26.3
 - **WHEN** the `26.3-neoforge` jar is installed in a NeoForge 26.3 client, or
   the `26.3-fabric` jar in a Fabric 26.3 client
+- **THEN** the mod loads and opens its agent endpoint
+
+#### Scenario: 26.4 jar on a 26.4 pre-release
+- **WHEN** the `26.4-fabric` jar is installed in a Fabric 26.4-pre-3 client
+  with Fabric API
 - **THEN** the mod loads and opens its agent endpoint
 
 ### Requirement: Adding a target needs no source fork
@@ -124,6 +130,12 @@ names, which are the running game's and are documented in `docs/commands.md`.
 - **THEN** every step passes on both, and the JSON replies have the same
   fields
 
+#### Scenario: Same reply on 26.4
+- **WHEN** the smoke test runs against the `26.3-fabric` jar and the
+  `26.4-fabric` jar
+- **THEN** every step passes on both, and the JSON replies have the same
+  fields
+
 #### Scenario: Same input names whatever the game numbers them
 - **WHEN** an agent runs `mouse click left`, `mouse click right`,
   `mouse click middle` or `key left_shift+left` on a 26.2 and on a 26.3 jar, in
@@ -166,6 +178,12 @@ instead, with the mod version and the Minecraft version it runs on.
 - **WHEN** a vanilla jar's manifest is read
 - **THEN** it names the agent's entry class, the mod version and the Minecraft
   version, and the jar has no loader metadata
+
+#### Scenario: A target built against a pre-release
+- **WHEN** the `26.4-fabric` jar, built against 26.4-pre-3, is installed on
+  another 26.4 pre-release or on a 26.4 release
+- **THEN** the loader accepts its version, and the jar is named after the
+  version it was built against (`blockpilot-<version>+26.4-pre-3-fabric.jar`)
 
 ### Requirement: One script tests every target
 One script SHALL test every configured target, or those it is told to, by
@@ -342,3 +360,20 @@ target with no saved results SHALL fail the combined report.
 #### Scenario: A job left no results
 - **WHEN** a target's job was cancelled before it saved its results
 - **THEN** the combined report names that target as missing and fails
+
+### Requirement: Pre-releases ship on GitHub only
+A target built against a Minecraft pre-release SHALL ship in the GitHub
+release only, never on CurseForge. Each target built against a Minecraft
+release SHALL still go to CurseForge, and every jar to GitHub.
+
+#### Scenario: A release with a pre-release target
+- **WHEN** `1.6.0` is released while `26.4-fabric` is built against
+  26.4-pre-3
+- **THEN** the GitHub release has the `26.4-pre-3` jar beside the others, and
+  CurseForge gets every other loader jar but not that one
+
+#### Scenario: The release check
+- **WHEN** the test script checks that every loader target has a CurseForge
+  row in the release workflow
+- **THEN** it passes with no row for `26.4-fabric`, and fails if a target built
+  against a release has none
