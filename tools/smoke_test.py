@@ -154,9 +154,10 @@ def check_perception_is_passive(game_dir):
 
 
 def game_version(game_dir):
-    """The running game's version, as a tuple of numbers to compare; a pre-release such as 26.4-pre-3 counts as 26.4."""
+    """The running game's version, as a tuple of numbers to compare; a pre-release ("26.4 Pre-Release 3") counts as
+    its release."""
     with open(os.path.join(game_dir, "blockpilot", "endpoint.json"), encoding="utf-8") as source:
-        return tuple(int(part) for part in json.load(source)["minecraft"].split("-")[0].split("."))
+        return tuple(int(part) for part in re.match(r"[\d.]+", json.load(source)["minecraft"]).group().split("."))
 
 
 # Names in the game's data that changed between versions, set from the running game's version as the test starts:
@@ -1347,7 +1348,10 @@ def check_camera_lens(game_dir):
         problems.append(f"the narrow view {narrow} isn't red, or the wide one {wide} is")
     left, right = means(output, "left"), means(output, "right")
     rolled = re.search(r"^ok pos .*\bcam:-?[\d.]+/-?[\d.]+/(-?[\d.]+)", output, re.MULTILINE)
-    if not (left[2] > left[0] and right[0] > right[2]) or not rolled or abs(float(rolled.group(1)) - 90) > 0.5:
+    # The sky to the left, bluer by its share than the ground to the right, whose own hue differs between versions.
+    left_blue, right_blue = (colour[2] / max(sum(colour), 1) for colour in (left, right))
+    sky_left = left[2] > left[0] and left_blue > right_blue + 0.05
+    if not sky_left or not rolled or abs(float(rolled.group(1)) - 90) > 0.5:
         problems.append(f"rolled: left {left}, right {right}, roll {rolled.group(1) if rolled else None}")
     fovs = [float(value) for value in re.findall(r"^  t\d+ c\d+ .*\bcam_fov=([\d.]+)", output, re.MULTILINE)]
     if len(fovs) < 4 or abs(fovs[2] - 50) > 4 or abs(fovs[-1] - 30) > 1:
