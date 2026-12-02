@@ -28,8 +28,8 @@ reading Blockpilot's sources; no node has been compiled here yet.
   of integers and fails on `26.4-pre-3`. `test_targets.py` checks that every
   loader target has a CurseForge row in `release.yml`.
 - **Release:** `release.yml` already treats `-alpha` and `-beta` versions as
-  GitHub pre-releases, but still uploads every CurseForge row as an alpha or
-  beta file.
+  GitHub pre-releases and uploads every CurseForge row as an alpha or beta
+  file. It counts the jars it expects from the nodes.
 
 ## Goals / Non-Goals
 
@@ -87,11 +87,11 @@ check are read against 26.4-pre-3's sources. No Baritone build exists for
   no CurseForge row, since CurseForge lists no such game version. The release
   check in `test_targets.py` skips those nodes and still requires a row for
   every other loader target.
-- **Releases:** the `curseforge` job runs only for a `release` type. The
-  `github-release` job still waits for it, and also runs when it was skipped.
-- *Alternative:* keep uploading alpha files to CurseForge. Rejected for
-  `1.6.0-alpha.1`: it would publish twelve alpha files that differ from 1.5.0
-  only by the Loom bump, while the one jar the alpha is for isn't uploaded.
+- **Releases:** `release.yml` stays as it is (the maintainer's call). A
+  `v1.6.0-alpha.1` tag makes a GitHub pre-release with all sixteen jars and
+  uploads the twelve CurseForge rows as alpha files.
+- *Alternative:* skip CurseForge for alpha and beta tags. Not now: it changes
+  the workflow for every later pre-release.
 
 ### D6. Version 1.6.0-alpha.1
 
@@ -114,8 +114,8 @@ later lists everything since 1.5.0, the 26.4 target included.
   `26.3-fabric` (unremapped) before release; CI covers the rest on push.
 - [26.4's GPU or GUI changes break frame capture or the HUD readout] → the
   smoke test's capture, video and HUD checks run on 26.4.
-- [Alpha releases stop reaching CurseForge] → intended (D5); a CurseForge
-  alpha needs the job's condition widened again.
+- [An alpha tag puts alpha files of the twelve other jars on CurseForge] →
+  accepted (D5); they match 1.5.0 apart from the Loom bump.
 
 ## Migration Plan
 

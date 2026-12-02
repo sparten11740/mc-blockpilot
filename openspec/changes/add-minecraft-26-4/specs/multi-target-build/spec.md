@@ -150,21 +150,14 @@ instead, with the mod version and the Minecraft version it runs on.
 
 ### Requirement: Pre-releases ship on GitHub only
 A target built against a Minecraft pre-release SHALL ship in the GitHub
-release only, never on CurseForge. A release whose version is an alpha or a
-beta SHALL be published as a GitHub pre-release with every jar and SHALL NOT
-upload to CurseForge. Any other release SHALL upload each target built
-against a Minecraft release to CurseForge and every jar to GitHub.
+release only, never on CurseForge. Each target built against a Minecraft
+release SHALL still go to CurseForge, and every jar to GitHub.
 
 #### Scenario: A release with a pre-release target
 - **WHEN** `1.6.0` is released while `26.4-fabric` is built against
   26.4-pre-3
 - **THEN** the GitHub release has the `26.4-pre-3` jar beside the others, and
   CurseForge gets every other loader jar but not that one
-
-#### Scenario: An alpha release
-- **WHEN** the tag `v1.6.0-alpha.1` is pushed
-- **THEN** a GitHub pre-release named Blockpilot 1.6.0-alpha.1 has every jar,
-  and nothing is uploaded to CurseForge
 
 #### Scenario: The release check
 - **WHEN** the test script checks that every loader target has a CurseForge

@@ -24,8 +24,8 @@ NeoForge has no 26.4 builds yet.
 - Fabric Loom goes from 1.19.1 to 1.19.7 for every Fabric target, since 1.19.1
   can't read the pre-release's version.
 - A target built against a pre-release ships on GitHub only: it has no
-  CurseForge row, and the release check accepts that. A release tagged
-  `-alpha` or `-beta` is a GitHub pre-release and skips CurseForge altogether.
+  CurseForge row, and the release check accepts that. The release workflow
+  stays as it is.
 - The test tools read a game version with a pre-release suffix.
 - Released as `1.6.0-alpha.1`, a GitHub pre-release.
 
@@ -56,8 +56,8 @@ None.
 - **Dependencies:** Fabric API 0.168.1+26.4, Loom 1.19.7.
 - **Tests:** `tools/smoke_test.py` and `tools/test_targets.py` read
   `26.4-pre-3`; CI tests the new target with no workflow change.
-- **Release:** `.github/workflows/release.yml` expects sixteen jars and skips
-  CurseForge for pre-releases.
+- **Release:** `.github/workflows/release.yml` is unchanged; it counts the
+  jars from the nodes, so it expects sixteen.
 - **Docs:** `README.md`, `docs/building.md`, `docs/dev-environment.md`, the
   changelog.
 - **Existing jars:** the Fabric jars rebuild with the new Loom, so a remapped

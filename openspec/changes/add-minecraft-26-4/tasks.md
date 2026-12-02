@@ -10,11 +10,10 @@
 - [ ] 2.1 Compile `26.4-fabric` and fix each error with a `//? if >=26.4` branch or a rename rule, starting with the render-state mixins, `FrameReadback`, `Gpu`, `KeyboardHandlerMixin`, `GameTests` and `ObservationCommands` (D4); verify the node builds and its unit tests pass, and that the other fifteen still compile
 - [ ] 2.2 Check every mixin target in `src/26.1/` and the shared mixins against 26.4-pre-3's sources (D4); verify the dev client starts with no mixin error and opens its endpoint
 
-## 3. Tools and release
+## 3. Tools
 
 - [ ] 3.1 Make `game_version` in `tools/smoke_test.py` read the leading numbers of a version such as `26.4-pre-3` (D7); verify the smoke test starts against the 26.4 client
 - [ ] 3.2 Skip nodes built against a pre-release in `test_targets.py`'s CurseForge-row check, and keep requiring a row for every other loader target (D5); verify the check passes with no `26.4-pre-3` row and fails when a released target's row is removed
-- [ ] 3.3 Run `release.yml`'s `curseforge` job for `release` versions only, and let `github-release` run when it was skipped (D5); verify with `actionlint` and by reading the job conditions for an alpha tag and a release tag
 
 ## 4. Docs
 
