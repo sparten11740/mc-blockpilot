@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.0-alpha.1 (unreleased)
+## 1.6.0-alpha.1 (2026-12-04)
 
 - **Minecraft 26.4 on Fabric, ahead of its release:** a `26.4-fabric` jar built against 26.4-pre-3 and named after it,
   `blockpilot-1.6.0-alpha.1+26.4-pre-3-fabric.jar`, on GitHub only. It accepts later 26.4 pre-releases and the release,
