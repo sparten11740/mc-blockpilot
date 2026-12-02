@@ -162,7 +162,14 @@ def check_jar(minecraft, loader, result):
             result.check("vanilla jar has no loader metadata", f"has {stray}" if stray else None)
         else:
             metadata = jar.read(METADATA[loader]).decode() if METADATA[loader] in names else ""
-            pinned = f'"minecraft": "{minecraft}"' if loader == "fabric" else f'versionRange="[{minecraft}]"'
+            release = minecraft.split("-")[0]
+            if loader != "fabric":
+                pinned = f'versionRange="[{minecraft}]"'
+            elif release == minecraft:
+                pinned = f'"minecraft": "{minecraft}"'
+            else:
+                # A build against a pre-release accepts that version's other pre-releases and its release.
+                pinned = f'"minecraft": "~{release}-"'
             result.check("loader metadata pins the game version",
                          None if pinned in metadata else f"no {pinned} in {METADATA[loader]}")
         if loader == "forge":
@@ -179,7 +186,7 @@ def check_jar(minecraft, loader, result):
                        if config not in names or json.loads(jar.read(config)).get("refmap") != refmap]
             result.check("forge mixin configs name the refmap", f"not in {unnamed}" if unnamed else None)
         # 26.3 has no GLFW at all, so a reference would fail when that class loads, not at build time.
-        if tuple(int(part) for part in minecraft.split("-")[0].split(".")) >= (26, 3):
+        if tuple(int(part) for part in re.match(r"[\d.]+", minecraft).group().split(".")) >= (26, 3):
             glfw = [name for name in names if name.endswith(".class") and b"org/lwjgl/glfw" in jar.read(name)]
             result.check("jar doesn't reference GLFW", f"referenced in {glfw[:3]}" if glfw else None)
     return path
