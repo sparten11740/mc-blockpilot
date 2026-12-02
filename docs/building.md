@@ -123,7 +123,8 @@ and push a tag `v<version>`. The `release` workflow checks that the tag matches 
 target, and uploads the twelve loader jars to CurseForge with
 [mod-publish-actions](https://github.com/sparten11740/mod-publish-actions); CurseForge has no loader for the vanilla
 agent. Once the uploads have gone through, it creates the GitHub release with the mod jars and the API jar. A version
-ending in `-alpha…` or `-beta…` goes out as that release type, anything else as a release. The upload jobs run in the
+ending in `-alpha…` is a GitHub pre-release only, with no CurseForge uploads; one ending in `-beta…` goes to
+CurseForge as a beta and to GitHub as a pre-release; anything else is a release on both. The upload jobs run in the
 `release` environment, which holds the secret `CURSEFORGE_TOKEN` and the variable `CURSEFORGE_PROJECT_ID`. When an
 upload fails, fix its cause and use Re-run failed jobs on the run: the uploads that went through stay done, and the
 GitHub release follows.

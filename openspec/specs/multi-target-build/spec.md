@@ -364,13 +364,20 @@ target with no saved results SHALL fail the combined report.
 ### Requirement: Pre-releases ship on GitHub only
 A target built against a Minecraft pre-release SHALL ship in the GitHub
 release only, never on CurseForge. Each target built against a Minecraft
-release SHALL still go to CurseForge, and every jar to GitHub.
+release SHALL still go to CurseForge, and every jar to GitHub, except in an
+alpha release, which SHALL be a GitHub pre-release with every jar and upload
+nothing to CurseForge.
 
 #### Scenario: A release with a pre-release target
 - **WHEN** `1.6.0` is released while `26.4-fabric` is built against
   26.4-pre-3
 - **THEN** the GitHub release has the `26.4-pre-3` jar beside the others, and
   CurseForge gets every other loader jar but not that one
+
+#### Scenario: An alpha release
+- **WHEN** the tag `v1.6.0-alpha.1` is pushed
+- **THEN** a GitHub pre-release named Blockpilot 1.6.0-alpha.1 has every jar,
+  and nothing is uploaded to CurseForge
 
 #### Scenario: The release check
 - **WHEN** the test script checks that every loader target has a CurseForge

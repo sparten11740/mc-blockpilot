@@ -72,9 +72,12 @@ jobs:
           path: dist/
           if-no-files-found: error
 
-  # Publishes last, once every upload has gone through.
+  # Publishes last, once every upload has gone through, or straight after the build for an alpha, which has none.
   github-release:
     needs: [build, curseforge]
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success'
+      && (needs.curseforge.result == 'success' || needs.curseforge.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -96,8 +99,10 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag "${prerelease[@]}" \
             --title "Blockpilot $VERSION" --notes-file dist/release-notes.md dist/*.jar
 
+  # An alpha goes to GitHub only.
   curseforge:
     needs: build
+    if: needs.build.outputs.release-type != 'alpha'
     runs-on: ubuntu-latest
     environment: release
     strategy:
