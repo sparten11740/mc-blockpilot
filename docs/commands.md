@@ -268,7 +268,7 @@ change to the settings applies within a second ([safety.md](safety.md)).
   a rule around, the value is inverted (`disableRaids=true` is `raids=false`); `doFireTick` false or true is a
   `fire_spread_radius_around_player` of 0 or 128, and the other way a radius of 0 is `doFireTick=false` and any other
   `true`. A rule known by neither name, or a value it doesn't take, fails with `err syntax` before the world is made;
-  `create world` answers once the rules are set.
+  `create world` answers once the rules are set, or fails with `err command_failed` if the game refuses one.
 - `snapshot save|restore|delete <name>`, `snapshot list`: saves and restores a world's state. Joining a world with
   experimental settings again, `snapshot save` and `restore` meet the game's question as `join world` does.
 - `delete world <folder>`: test worlds only, including one whose creation was cut short.
