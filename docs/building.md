@@ -38,7 +38,7 @@ ids. `src/26.1/` serves 1.21.11 and later, through `//? if >=26.1` blocks where 
 most of what came after 1.21.1, so a condition between the two names 1.21.11. Its access widener is written in 26.x's
 own names, and the Fabric build gives 1.21.11's copy the header of the names Loom maps the game to. These trees and
 `src/vanilla/` go through Stonecutter too, so the same comments and rules work in them, but they aren't on every node,
-so switching the active node leaves them as checked in, for their oldest version. So a 26.2 or 26.3 node doesn't compile
+so switching the active node leaves them as checked in, for their oldest version. So a 26.2 to 26.4 node doesn't compile
 as the active node, in an IDE too: build it by its Gradle path, with another node active.
 
 To add a target: add it with `target(...)` in `settings.gradle.kts`, create
@@ -51,6 +51,11 @@ versions applies the rules backwards, which would rename that text too. `RenameR
 rule has a use, while the checked-in node is the active one. Set `sable_companion_version` only for versions Sable
 publishes its companion API for. In `.github/workflows/release.yml`, add a row for each loader jar to upload, or that
 jar never reaches CurseForge; `tools/test_targets.py` refuses to start without it.
+
+A target can build against a pre-release, as `26.4-fabric` does. It is declared as the release (`target("26.4",
+"fabric")`), so `//? if >=26.4` holds on it, while its `minecraft_version` names the pre-release (`26.4-pre-3`), as do
+its jar and dev client. CurseForge has no such game version, so it has no row in the release workflow and its jar ships
+on GitHub only; `tools/test_targets.py` doesn't ask for one. At the release, only its properties change.
 
 Code every target compiles, and the API jar, keeps to Java 17's language and library, as 1.20.1 is played on Java 17:
 no `switch` patterns, no `List.getFirst()`. The 1.20.1 nodes compile it with Java 17, so such code fails their build;

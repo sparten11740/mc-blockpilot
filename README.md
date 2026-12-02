@@ -6,13 +6,15 @@
 A client-side Minecraft mod that lets AI agents and scripts see and play the game through a fast, token-efficient local
 interface: to play, or to play-test a mod while you develop it. For Fabric and Forge on Minecraft 1.20.1, NeoForge and
 Fabric on 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3, and for plain Minecraft 26.1.2, 26.2 and 26.3 without a mod loader.
+Ahead of 26.4's release, a Fabric build for its pre-release comes as a GitHub pre-release.
 
 ![A script chops a tree, crafts a crafting table and places it, with the replies below the game](docs/images/01-scripted-play.png)
 
 ## Install
 
 Put the jar for your loader and Minecraft version from the [releases](../../releases) into the game's `mods` folder
-(Fabric also needs Fabric API) and start the game. The 1.20.1 Forge jar also runs on NeoForge 47.1. Blockpilot runs
+(Fabric also needs Fabric API) and start the game. The 26.4 jar, named after the pre-release it was built against, is
+on GitHub only; a later pre-release can break it. The 1.20.1 Forge jar also runs on NeoForge 47.1. Blockpilot runs
 beside Sodium, and beside Embeddium on 1.20.1 Forge. It listens on `127.0.0.1` only, behind a token it creates. For a
 mod's dev environment, see [docs/dev-environment.md](docs/dev-environment.md).
 
