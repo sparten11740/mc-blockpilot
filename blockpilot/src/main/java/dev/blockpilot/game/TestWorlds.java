@@ -256,6 +256,8 @@ final class TestWorlds {
         } else if (argument instanceof IntegerArgumentType whole) {
             takes = "a whole number" + (whole.getMinimum() == Integer.MIN_VALUE ? "" : " from " + whole.getMinimum())
                 + (whole.getMaximum() == Integer.MAX_VALUE ? "" : " to " + whole.getMaximum());
+        } else if (argument.getExamples().isEmpty()) {
+            takes = "a value the gamerule command accepts for it";
         } else {
             takes = "a value like " + String.join(" or ", argument.getExamples());
         }
