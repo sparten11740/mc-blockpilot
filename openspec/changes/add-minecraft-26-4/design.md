@@ -103,7 +103,28 @@ later lists everything since 1.5.0, the 26.4 target included.
 ### D7. Versions in the test tools
 
 `game_version` reads the leading numbers, so `26.4-pre-3` compares as
-`(26, 4)`. Nothing in the smoke test needs to tell pre-releases apart.
+`(26, 4)`. Nothing in the smoke test needs to tell pre-releases apart. The jar
+check expects a pre-release node's metadata to name its range (`~26.4-`) and
+a release node's its exact version. The roll check judges the sky side by its
+blue share against the ground side's, as 26.4 draws the frozen dawn's ground
+green-blue rather than red.
+
+### D8. Creative tabs from the tab bars
+
+26.4 draws the creative tabs as buttons in two tab bars and drops the methods
+that placed them. On 26.4, `screen` takes a tab's bounds from its button, and
+leaves the two bars out of the widget rows, so the rows are those of 26.3. A
+button's tab sits in an adapter private to the screen; its public `tab()` is
+called by reflection.
+
+- *Alternative:* an accessor mixin on the adapter. Rejected: the class is new
+  in 26.4, and the remapped 1.21.11 Fabric node shares the mixin config.
+
+### D9. The game's version id
+
+`endpoint.json` and `client` report the game's version id rather than its name.
+They are the same for a release; for a pre-release the id is `26.4-pre-3` and
+the name `26.4 Pre-Release 3`, whose spaces would split the `client` reply.
 
 ## Risks / Trade-offs
 

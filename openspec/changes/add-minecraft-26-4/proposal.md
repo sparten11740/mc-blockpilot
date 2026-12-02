@@ -26,6 +26,10 @@ NeoForge has no 26.4 builds yet.
 - A target built against a pre-release ships on GitHub only: it has no
   CurseForge row, and the release check accepts that. The release workflow
   stays as it is.
+- `screen` reads 26.4's creative tabs from their new tab bars, with the same
+  rows as on 26.3.
+- `endpoint.json` and `client` report the game's version id, which is a
+  release's name and a pre-release's `26.4-pre-3`.
 - The test tools read a game version with a pre-release suffix.
 - Released as `1.6.0-alpha.1`, a GitHub pre-release.
 
@@ -58,7 +62,6 @@ None.
   `26.4-pre-3`; CI tests the new target with no workflow change.
 - **Release:** `.github/workflows/release.yml` is unchanged; it counts the
   jars from the nodes, so it expects sixteen.
-- **Docs:** `README.md`, `docs/building.md`, `docs/dev-environment.md`, the
-  changelog.
+- **Docs:** `README.md`, `docs/building.md`, the changelog.
 - **Existing jars:** the Fabric jars rebuild with the new Loom, so a remapped
   one (`1.21.1-fabric`) and an unremapped one (`26.3-fabric`) are tested again.
