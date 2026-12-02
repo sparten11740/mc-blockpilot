@@ -25,8 +25,15 @@ import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.components.TabButton;
+*///?}
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.components.tabs.Tab;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
+*///?}
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -169,18 +176,49 @@ final class Screens {
 
     /** Creative tab {@code t<index>}: its name, its GUI-scaled bounds, and whether it is open. */
     private static Fields tab(CreativeModeInventoryScreen screen, int index, CreativeModeTab tab) {
+        String name = tab.getDisplayName().getString();
+        //? if >=26.4 {
+        /*ScreenRectangle button = tabButton(screen, tab);
+        List<Integer> bounds = List.of(button.left(), button.top(), button.width(), button.height());
+        *///?} else {
         AbstractContainerScreenAccessor offsets = (AbstractContainerScreenAccessor) screen;
         CreativeModeInventoryScreenAccessor tabs = (CreativeModeInventoryScreenAccessor) screen;
-        String name = tab.getDisplayName().getString();
         List<Integer> bounds = List.of(offsets.blockpilot$leftPos() + tabs.blockpilot$tabX(tab),
             offsets.blockpilot$topPos() + tabs.blockpilot$tabY(tab), TAB_WIDTH, TAB_HEIGHT);
+        //?}
         Fields fields = new Fields().put("kind", "tab", "t" + index + ":tab").put("label", name, "\"" + name + "\"")
-            .put("bounds", bounds, "@" + bounds.get(0) + "," + bounds.get(1) + "," + TAB_WIDTH + "," + TAB_HEIGHT);
+            .put("bounds", bounds, "@" + bounds.get(0) + "," + bounds.get(1) + "," + bounds.get(2) + ","
+                + bounds.get(3));
         if (tab == CreativeModeInventoryScreenAccessor.blockpilot$selectedTab()) {
             fields.put("selected", true, "selected");
         }
         return fields;
     }
+    //? if >=26.4 {
+
+    /*// The button a tab bar draws for the tab. Its adapter is private to the screen, so its tab is read by reflection.
+    private static ScreenRectangle tabButton(CreativeModeInventoryScreen screen, CreativeModeTab tab) {
+        CreativeModeInventoryScreenAccessor bars = (CreativeModeInventoryScreenAccessor) screen;
+        for (TabNavigationBar bar : List.of(bars.blockpilot$tabBarTop(), bars.blockpilot$tabBarBottom())) {
+            for (GuiEventListener child : bar.children()) {
+                if (child instanceof TabButton button && creativeTab(button.tab()) == tab) {
+                    return button.getRectangle();
+                }
+            }
+        }
+        throw new IllegalStateException("no tab bar shows " + tab.getDisplayName().getString());
+    }
+
+    private static CreativeModeTab creativeTab(Tab adapter) {
+        try {
+            var method = adapter.getClass().getMethod("tab");
+            method.setAccessible(true);
+            return method.invoke(adapter) instanceof CreativeModeTab tab ? tab : null;
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+    *///?}
 
     /** What {@code screen} numbers {@code w<i>}: a widget, or a row of a list, with its bounds when it has any. */
     private record Item(GuiEventListener listener, String kind, ScreenRectangle bounds) {
@@ -208,6 +246,12 @@ final class Screens {
     /** The widgets, and after a list its rows in view: a row's own widgets, or the row itself. */
     private static void collect(ContainerEventHandler parent, List<Item> out) {
         for (GuiEventListener child : parent.children()) {
+            //? if >=26.4 {
+            /*// 26.4's creative tabs are buttons in tab bars, which screen lists as tabs instead.
+            if (parent instanceof CreativeModeInventoryScreen && child instanceof TabNavigationBar) {
+                continue;
+            }
+            *///?}
             if (child instanceof AbstractSelectionList<?> list) {
                 out.add(Item.of(list));
                 rows(list, out);
