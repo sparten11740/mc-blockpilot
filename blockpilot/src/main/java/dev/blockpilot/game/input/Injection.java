@@ -25,6 +25,12 @@ public final class Injection {
 
         /** Marks the mouse as captured for the game without capturing the OS cursor. */
         void blockpilot$markGrabbed();
+        //? if >=26.4 {
+
+        /*double blockpilot$x();
+
+        double blockpilot$y();
+        *///?}
     }
 
     /** Implemented by the keyboard handler mixin. */
@@ -128,6 +134,23 @@ public final class Injection {
             }
             mouse().blockpilot$move(window(), x, y);
         });
+    }
+
+    /** Where the pointer is in the window, in screen pixels. */
+    public static double pointerX() {
+        //? if >=26.4 {
+        /*return mouse().blockpilot$x();
+        *///?} else {
+        return minecraft().mouseHandler.xpos();
+        //?}
+    }
+
+    public static double pointerY() {
+        //? if >=26.4 {
+        /*return mouse().blockpilot$y();
+        *///?} else {
+        return minecraft().mouseHandler.ypos();
+        //?}
     }
 
     public static void scroll(double amount) {

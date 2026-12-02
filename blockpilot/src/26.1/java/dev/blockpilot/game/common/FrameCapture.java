@@ -38,8 +38,12 @@ public final class FrameCapture {
         GpuDevice device = RenderSystem.getDevice();
         try (GpuBuffer buffer = device.createBuffer(() -> "Blockpilot frame",
             GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, (long) width * height * pixelSize)) {
+            //? if >=26.4 {
+            /*device.createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, 0);
+            *///?} else {
             device.createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, () -> {
             }, 0);
+            //?}
             Gpu.awaitCopies();
             NativeImage image = new NativeImage(width, height, false);
             try {

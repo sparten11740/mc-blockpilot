@@ -30,7 +30,10 @@ public final class FabricClientEntrypoint implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> ClientPlatform.hooks().onLoadComplete());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> ClientPlatform.hooks().onClientStopping());
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientPlatform.hooks().onClientTickEnd());
-        //? if >=1.21.11 {
+        //? if >=26.4 {
+        /*HudElementRegistry.addLast(ResourceLocation.fromNamespaceAndPath(Blockpilot.MOD_ID, "status"),
+            graphics -> ClientPlatform.hooks().onHudRender(graphics));
+        *///?} else if >=1.21.11 {
         /*HudElementRegistry.addLast(ResourceLocation.fromNamespaceAndPath(Blockpilot.MOD_ID, "status"),
             (graphics, deltaTracker) -> ClientPlatform.hooks().onHudRender(graphics));
         *///?} else {

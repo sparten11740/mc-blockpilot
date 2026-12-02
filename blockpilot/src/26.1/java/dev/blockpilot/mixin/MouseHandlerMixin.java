@@ -74,6 +74,18 @@ public abstract class MouseHandlerMixin implements Injection.Mouse {
     public void blockpilot$markGrabbed() {
         mouseGrabbed = true;
     }
+    //? if >=26.4 {
+
+    /*@Override
+    public double blockpilot$x() {
+        return xpos;
+    }
+
+    @Override
+    public double blockpilot$y() {
+        return ypos;
+    }
+    *///?}
 
     //? if >=26.3 {
     /*// A new screen or a resize rereads the OS pointer, forgetting where an agent put the cursor; 26.2 keeps it.

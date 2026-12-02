@@ -79,4 +79,6 @@ stonecutter parameters {
     rename("26.3", "com.mojang.blaze3d.systems.CommandEncoder;", "com.mojang.renderpearl.api.commands.CommandEncoder;")
     rename("26.3", "com.mojang.blaze3d.systems.RenderPass;", "com.mojang.renderpearl.api.commands.RenderPass;")
     rename("26.3", "com.mojang.blaze3d.systems.GpuDevice;", "com.mojang.renderpearl.api.device.GpuDevice;")
+    // 26.4 drops Mth.clamp for Java's own, which shared code can't call while 1.20.1 builds on Java 17.
+    rename("26.4", "Mth.clamp(", "Math.clamp(")
 }

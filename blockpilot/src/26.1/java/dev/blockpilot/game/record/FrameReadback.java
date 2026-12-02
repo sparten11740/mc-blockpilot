@@ -84,11 +84,20 @@ final class FrameReadback implements AutoCloseable {
         copied[slot] = false;
         stamps[slot] = nanos;
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+        //? if >=26.4 {
+        /*encoder.copyTextureToBuffer(target.texture(), buffers[slot], 0L, 0);
+        RenderSystem.queueFencedTask(() -> {
+        *///?} else {
         encoder.copyTextureToBuffer(target.texture(), buffers[slot], 0L, () -> {
+        //?}
             if (generations[slot] == generation) {
                 copied[slot] = true;
             }
+        //? if >=26.4 {
+        /*});
+        *///?} else {
         }, 0);
+        //?}
         closeFence(slot);
         fences[slot] = encoder.createFence();
         next = (next + 1) % SLOTS;

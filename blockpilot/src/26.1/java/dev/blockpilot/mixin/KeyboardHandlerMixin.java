@@ -24,7 +24,11 @@ public abstract class KeyboardHandlerMixin implements Injection.Keyboard {
 
     @Override
     public void blockpilot$keyPress(long window, int key, int otherKeyCode, int action, int modifiers) {
+        //? if >=26.4 {
+        /*keyPress(window, action, new KeyEvent(key, otherKeyCode, modifiers, false));
+        *///?} else {
         keyPress(window, action, new KeyEvent(key, otherKeyCode, modifiers));
+        //?}
     }
 
     @Override

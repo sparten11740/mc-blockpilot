@@ -18,7 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Gui.class)
 abstract class CleanHudMixin {
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
+    private void blockpilot$clean(GuiGraphics graphics, CallbackInfo info) {
+    *///?} else if >=26.1 {
     /*@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void blockpilot$clean(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo info) {
     *///?} else if >=1.21 {

@@ -183,8 +183,7 @@ final class InputCommands {
         double scale = ClientScreens.current() != null ? guiScale() : 1;
         int[] step = {0};
         return PlayerActions.named("mouse", () -> {
-            var mouse = minecraft().mouseHandler;
-            Injection.mouseMoveTo(mouse.xpos() + dx * scale / ticks, mouse.ypos() + dy * scale / ticks);
+            Injection.mouseMoveTo(Injection.pointerX() + dx * scale / ticks, Injection.pointerY() + dy * scale / ticks);
             return ++step[0] >= ticks ? Result.ok() : null;
         });
     }
@@ -220,8 +219,7 @@ final class InputCommands {
             if (step[0]++ == 0) {
                 return false;
             }
-            var mouse = minecraft().mouseHandler;
-            Injection.mouseMoveTo(mouse.xpos() + dx / ticks, mouse.ypos() + dy / ticks);
+            Injection.mouseMoveTo(Injection.pointerX() + dx / ticks, Injection.pointerY() + dy / ticks);
             return step[0] > ticks;
         });
     }

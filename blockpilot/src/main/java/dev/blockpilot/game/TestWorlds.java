@@ -28,6 +28,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+//? if >=26.4 {
+/*import net.minecraft.commands.Commands;
+import net.minecraft.commands.ParseBox;
+import net.minecraft.commands.ParseContext;
+*///?}
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
@@ -279,7 +284,13 @@ final class TestWorlds {
         for (GameRuleNames.Rule rule : rules) {
             String command = "gamerule " + rule.name() + " " + rule.value();
             try {
+                //? if >=26.4 {
+                /*ParseBox.Result parsed = server.getCommands().parseBox().parse(command, ParseContext.of(source));
+                parsed.unpack();
+                Commands.performCommand(source, parsed, command);
+                *///?} else {
                 server.getCommands().getDispatcher().execute(command, source);
+                //?}
             } catch (CommandSyntaxException e) {
                 refused.add(command + ": " + e.getMessage());
             }

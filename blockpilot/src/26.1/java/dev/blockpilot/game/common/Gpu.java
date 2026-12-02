@@ -23,7 +23,12 @@ import java.nio.ByteBuffer;
 import java.util.OptionalInt;
 //?}
 import java.util.function.Consumer;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+*///?} else {
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
 //? if <26.2 {
 import org.lwjgl.opengl.GL11C;
 //?}
@@ -67,13 +72,20 @@ public final class Gpu {
     /** Draws one texture scaled to fill another, with the shader the game's Tracy capture uses. */
     public static void blit(GpuTextureView from, GpuTextureView to) {
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-        //? if >=26.2 {
+        //? if >=26.4 {
+        /*try (RenderPass pass = encoder.createRenderPass(() -> "Blockpilot recording", RenderPassLayouts.COLOR_ONLY,
+            to, Optional.empty())) {
+            RenderSystem.bindDefaultUniforms(pass);
+        *///?} else if >=26.2 {
         /*try (RenderPass pass = encoder.createRenderPass(() -> "Blockpilot recording", to, Optional.empty())) {
             RenderSystem.bindDefaultUniforms(pass);
         *///?} else {
         try (RenderPass pass = encoder.createRenderPass(() -> "Blockpilot recording", to, OptionalInt.empty())) {
         //?}
-            //? if >=26.3 {
+            //? if >=26.4 {
+            /*pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT, pass.activeSubpass()));
+            pass.setUniform("InSampler", from, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            *///?} else if >=26.3 {
             /*pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT));
             pass.setUniform("InSampler", from, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             *///?} else {

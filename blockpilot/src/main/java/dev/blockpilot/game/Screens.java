@@ -6,6 +6,7 @@ import dev.blockpilot.api.Result;
 import dev.blockpilot.api.Row;
 import dev.blockpilot.game.common.ClientScreens;
 import dev.blockpilot.game.common.Ids;
+import dev.blockpilot.game.input.Injection;
 import dev.blockpilot.mixin.AbstractContainerScreenAccessor;
 //? if >=1.21.11 {
 /*import dev.blockpilot.mixin.AbstractWidgetAccessor;
@@ -118,8 +119,8 @@ final class Screens {
             return Result.ok(new Fields().put("screen", "none", "none")).withRows(List.of());
         }
         var window = minecraft.getWindow();
-        int cursorX = (int) (minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
-        int cursorY = (int) (minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+        int cursorX = (int) (Injection.pointerX() * window.getGuiScaledWidth() / window.getScreenWidth());
+        int cursorY = (int) (Injection.pointerY() * window.getGuiScaledHeight() / window.getScreenHeight());
         Fields fields = new Fields().bare("screen", type(screen));
         String title = screen.getTitle().getString();
         if (!title.isEmpty()) {
