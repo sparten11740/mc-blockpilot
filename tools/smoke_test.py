@@ -572,7 +572,7 @@ def check_tick_waits(game_dir):
 
 def check_cut_short_worlds(game_dir, world):
     """A creation cut short leaves a marked folder without level.dat: delete world removes it and create world replaces
-    it. A marked world with level.dat is still taken."""
+    it, unless a rule fails first. A marked world with level.dat is still taken."""
     cut = f"{world}-cut"
     folder = os.path.join(game_dir, "saves", cut)
 
@@ -589,6 +589,10 @@ def check_cut_short_worlds(game_dir, world):
     if f"ok deleted {cut}" not in deleted or os.path.exists(folder):
         problems.append(f"delete world on a creation cut short answered {deleted.strip()[-200:]}")
     leave_behind()
+    _, refused = run(game_dir, f"create world {cut} rule:noSuchRule=true")
+    if "err syntax unknown game rule noSuchRule" not in refused or not os.path.exists(folder):
+        problems.append(f"an unknown rule over a creation cut short answered {refused.strip()[-200:]}, "
+                        + ("keeping" if os.path.exists(folder) else "deleting") + " the folder")
     _, created = run(game_dir, f"create world {cut}; leave; delete world {cut}; join world {world}")
     if f"ok joined {cut}" not in created or f"ok joined {world}" not in created:
         problems.append(f"create world over a creation cut short answered {created.strip()[-300:]}")

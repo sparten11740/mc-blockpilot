@@ -142,15 +142,15 @@ final class TestWorlds {
     private static Action create(String name, String preset, Difficulty difficulty, GameType mode, Long seed,
         Map<String, String> rules) throws CommandException {
         Path folder = checkedFolder(name);
-        if (unfinished(folder)) {
-            Snapshots.deleteTree(folder);
-        } else if (Files.exists(folder)) {
-            throw new CommandException("exists", name);
-        }
         List<GameRuleNames.Rule> resolved = new ArrayList<>();
         Map<String, GameRuleNames.Kind> known = rules.isEmpty() ? Map.of() : knownRules();
         for (Map.Entry<String, String> rule : rules.entrySet()) {
             resolved.add(GameRuleNames.resolve(rule.getKey(), rule.getValue(), known));
+        }
+        if (unfinished(folder)) {
+            Snapshots.deleteTree(folder);
+        } else if (Files.exists(folder)) {
+            throw new CommandException("exists", name);
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != null) {
