@@ -154,9 +154,9 @@ def check_perception_is_passive(game_dir):
 
 
 def game_version(game_dir):
-    """The running game's version, as a tuple of numbers to compare."""
+    """The running game's version, as a tuple of numbers to compare; a pre-release such as 26.4-pre-3 counts as 26.4."""
     with open(os.path.join(game_dir, "blockpilot", "endpoint.json"), encoding="utf-8") as source:
-        return tuple(int(part) for part in json.load(source)["minecraft"].split("."))
+        return tuple(int(part) for part in json.load(source)["minecraft"].split("-")[0].split("."))
 
 
 # Names in the game's data that changed between versions, set from the running game's version as the test starts:

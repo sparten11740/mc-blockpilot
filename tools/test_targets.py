@@ -112,9 +112,10 @@ def target_list_problems(targets):
                  for name in sorted(set(targets) - folders)]
     if problems:
         return problems
-    expected = {(properties(os.path.join(node_dir(target), "gradle.properties"))["minecraft_version"],
-                 target.rsplit("-", 1)[1])
-                for target in targets if not target.endswith("-vanilla")}
+    # CurseForge has no game version for a pre-release such as 26.4-pre-3, so its jar ships on GitHub only.
+    expected = {(minecraft, target.rsplit("-", 1)[1]) for target in targets if not target.endswith("-vanilla")
+                for minecraft in [properties(os.path.join(node_dir(target), "gradle.properties"))["minecraft_version"]]
+                if "-" not in minecraft}
     rows = release_rows()
     problems += [f"release.yml has no row for {minecraft} {loader}" for minecraft, loader in sorted(expected - rows)]
     problems += [f"release.yml has a row for {minecraft} {loader}, which isn't a target"
@@ -178,7 +179,7 @@ def check_jar(minecraft, loader, result):
                        if config not in names or json.loads(jar.read(config)).get("refmap") != refmap]
             result.check("forge mixin configs name the refmap", f"not in {unnamed}" if unnamed else None)
         # 26.3 has no GLFW at all, so a reference would fail when that class loads, not at build time.
-        if tuple(int(part) for part in minecraft.split(".")) >= (26, 3):
+        if tuple(int(part) for part in minecraft.split("-")[0].split(".")) >= (26, 3):
             glfw = [name for name in names if name.endswith(".class") and b"org/lwjgl/glfw" in jar.read(name)]
             result.check("jar doesn't reference GLFW", f"referenced in {glfw[:3]}" if glfw else None)
     return path
