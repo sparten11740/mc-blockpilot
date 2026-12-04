@@ -88,12 +88,15 @@ public final class NeoForgeClientEntrypoint {
             event -> ClientPlatform.hooks().onServerTickEnd(event.getServer()));
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class,
             event -> ClientPlatform.hooks().onServerStopping(event.getServer()));
+        // New chunks come from NewChunkMixin up to 1.21.1, as on Fabric.
         NeoForge.EVENT_BUS.addListener(ChunkEvent.Load.class, event -> {
             if (!event.getLevel().isClientSide()) {
                 ClientPlatform.hooks().onServerChunkLoaded();
-                if (event.isNewChunk()) {
+                //? if >1.21.1 {
+                /*if (event.isNewChunk()) {
                     ClientPlatform.hooks().onServerChunkGenerated();
                 }
+                *///?}
             }
         });
     }

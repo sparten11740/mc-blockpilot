@@ -70,7 +70,7 @@ final class ForgeClient {
         });
         listen(bus, EventPriority.NORMAL, ServerStoppingEvent.class,
             event -> ClientPlatform.hooks().onServerStopping(event.getServer()));
-        // New chunks come from NewChunkMixin on 1.20.1, as on Fabric.
+        // New chunks come from NewChunkMixin, as on Fabric and NeoForge up to 1.21.1.
         listen(bus, EventPriority.NORMAL, ChunkEvent.Load.class, event -> {
             if (!event.getLevel().isClientSide()) {
                 ClientPlatform.hooks().onServerChunkLoaded();
