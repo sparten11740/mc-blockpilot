@@ -72,7 +72,7 @@ dependencies {
     apiFixture.compileOnlyConfigurationName("dev.blockpilot:blockpilot-api:2.0.0")
     "testRuntimeOnly"(apiFixture.output)
 }
-// Blockpilot's own GameTests on 1.20.1 and 1.21.1, where tests are code (26.x takes the smoke check's data pack
+// Blockpilot's own GameTests on 1.20.1 to 1.21.1, where tests are code (26.x takes the smoke check's data pack
 // instead). The builds add them to the mod in the dev runs only, so the published jar never has them. Left at its
 // default directory, the set goes through Stonecutter like src/main.
 if (property("version_sources").toString() == "1.21.1") {
