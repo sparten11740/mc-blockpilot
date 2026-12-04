@@ -1,8 +1,12 @@
 # Changelog
 
-## 1.6.0 (unreleased)
+## 1.6.0 (2026-12-04)
 
 - **Minecraft 1.21:** NeoForge and Fabric jars for 1.21, built from the same sources as 1.21.1's.
+- **Minecraft 26.4 on Fabric, ahead of its release:** a `26.4-fabric` jar built against 26.4-pre-3 and named after it,
+  `blockpilot-1.6.0+26.4-pre-3-fabric.jar`, on GitHub only. It accepts later 26.4 pre-releases and the release, though
+  a later pre-release can break it. Every command answers as on 26.3, and `client` and `endpoint.json` give the game's
+  version id, `26.4-pre-3`, as they give a release's.
 
 ## 1.6.0-alpha.1 (2026-12-04)
 
