@@ -11,15 +11,15 @@ and new targets can be added without forking the code.
 ### Requirement: One jar per target from one source tree
 The build SHALL produce one mod jar for each configured `<minecraft>-<loader>`
 target from a single shared source tree. The targets are `1.20.1-fabric`,
-`1.20.1-forge`, `1.21.1-neoforge`, `1.21.1-fabric`, `1.21.11-neoforge`,
-`1.21.11-fabric`, `26.1-neoforge`, `26.1-fabric`, `26.1-vanilla`,
-`26.2-neoforge`, `26.2-fabric`, `26.2-vanilla`, `26.3-neoforge`, `26.3-fabric`,
-`26.3-vanilla` and `26.4-fabric`. The `-vanilla` targets run without a mod
-loader.
+`1.20.1-forge`, `1.21-neoforge`, `1.21-fabric`, `1.21.1-neoforge`,
+`1.21.1-fabric`, `1.21.11-neoforge`, `1.21.11-fabric`, `26.1-neoforge`,
+`26.1-fabric`, `26.1-vanilla`, `26.2-neoforge`, `26.2-fabric`, `26.2-vanilla`,
+`26.3-neoforge`, `26.3-fabric`, `26.3-vanilla` and `26.4-fabric`. The
+`-vanilla` targets run without a mod loader.
 
 #### Scenario: Full build produces every target
 - **WHEN** a developer runs the root build task
-- **THEN** a jar is produced for each of the sixteen targets
+- **THEN** a jar is produced for each of the eighteen targets
 - **AND** each jar's file name includes the mod version, the Minecraft version
   and the loader (e.g. `blockpilot-0.1.0+26.1.2-fabric.jar`,
   `blockpilot-0.1.0+26.3-vanilla.jar`)
@@ -36,6 +36,11 @@ loader.
 
 #### Scenario: Forge jar on NeoForge 47.1
 - **WHEN** the `1.20.1-forge` jar is installed in a NeoForge 47.1 client
+- **THEN** the mod loads and opens its agent endpoint
+
+#### Scenario: 1.21 jar on 1.21
+- **WHEN** the `1.21-neoforge` jar is installed in a NeoForge 21.0 client, or
+  the `1.21-fabric` jar in a Fabric 1.21 client with Fabric API
 - **THEN** the mod loads and opens its agent endpoint
 
 #### Scenario: 1.21.11 jar on 1.21.11
@@ -194,7 +199,7 @@ assertion.
 #### Scenario: Every target passes
 - **WHEN** a developer runs the script with no arguments and every assertion
   holds
-- **THEN** it reports each of the fifteen targets as passed and exits with 0
+- **THEN** it reports each of the eighteen targets as passed and exits with 0
 
 #### Scenario: An assertion fails
 - **WHEN** an assertion fails on `26.3-fabric`
