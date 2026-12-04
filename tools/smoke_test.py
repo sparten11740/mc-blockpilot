@@ -833,7 +833,8 @@ def check_camera_move(game_dir):
     _, output = run(game_dir, f"{CLEAR}; {LEVEL}; camera at ~0,2,-6 look ~0,1,0; sample status every 1t x1; "
                               "camera move ~6,2,0 look ~0,1,0 over 40t; sample status every 1t x1; screenshot 64; "
                               "status; camera reset; status")
-    ticks = [row[0] for row in camera_rows(output)]
+    # Status names the camera a drawn frame was seen from, which the first sample may come before, as in CI.
+    ticks = [int(tick) for tick in re.findall(r"^  t\d+ c(\d+)\b", output, re.MULTILINE)]
     end = "{:g},{:g},{:g}".format(*at_base(6, 2, 0))
     expected = [rf"^ok camera {end} ", rf"^ok \S+\.png .*camera {end}", rf"^ok pos .*\bcamera {end}"]
     missing = [pattern for pattern in expected if not re.search(pattern, output, re.MULTILINE)]
