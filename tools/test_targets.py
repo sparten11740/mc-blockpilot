@@ -139,8 +139,9 @@ def jar_path(minecraft, loader):
     return os.path.join(ROOT, "build", "libs", f"blockpilot-{mod_version}+{minecraft}-{loader}.jar")
 
 
-def check_jar(minecraft, loader, result):
-    """The jar's name, what it holds and what it declares; none of this needs the game."""
+def check_jar(minecraft, loader, result, version_range):
+    """The jar's name, what it holds and what it declares; none of this needs the game. version_range is the
+    Minecraft versions the node says its jar accepts."""
     mod_version = properties(os.path.join(ROOT, "blockpilot", "gradle.properties"))["mod_version"]
     path = jar_path(minecraft, loader)
     if not os.path.exists(path):
@@ -162,14 +163,7 @@ def check_jar(minecraft, loader, result):
             result.check("vanilla jar has no loader metadata", f"has {stray}" if stray else None)
         else:
             metadata = jar.read(METADATA[loader]).decode() if METADATA[loader] in names else ""
-            release = minecraft.split("-")[0]
-            if loader != "fabric":
-                pinned = f'versionRange="[{minecraft}]"'
-            elif release == minecraft:
-                pinned = f'"minecraft": "{minecraft}"'
-            else:
-                # A build against a pre-release accepts that version's other pre-releases and its release.
-                pinned = f'"minecraft": "~{release}-"'
+            pinned = f'"minecraft": "{version_range}"' if loader == "fabric" else f'versionRange="{version_range}"'
             result.check("loader metadata pins the game version",
                          None if pinned in metadata else f"no {pinned} in {METADATA[loader]}")
         if loader == "forge":
@@ -361,7 +355,8 @@ def test_target(target, result, baritone, suite="all"):
                                stderr=subprocess.STDOUT, check=False)
     result.check("build and unit tests",
                  None if built.returncode == 0 else last_lines(log, r"error:|FAILED|What went wrong", 8))
-    jar = check_jar(minecraft, loader, result) if built.returncode == 0 else None
+    version_range = properties(os.path.join(node_dir(target), "gradle.properties")).get("minecraft_version_range")
+    jar = check_jar(minecraft, loader, result, version_range) if built.returncode == 0 else None
     if loader == "vanilla" and jar:
         check_agent_refuses_other_versions(jar, minecraft, result)
     if built.returncode != 0:
