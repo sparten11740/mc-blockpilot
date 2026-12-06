@@ -340,7 +340,7 @@ needs full isolation.
     sent them, and per render stage on NeoForge and Forge;
   - GPU time per frame (`gpu_ms`: average, p95, max and the `frames` timed), from the timer query behind the debug
     screen's GPU line, which the game reads a few frames after each frame it times, so not every frame is timed; null
-    times where the driver has no timer queries;
+    times where the driver has no timer queries or gives them no time, as macOS's OpenGL does from 26.2;
   - the machine's 1-minute load average at the capture's start and end (`load_1m`; null on Windows);
   - network, counting the packets inside bundles by their own type too;
   - the chunks loaded in the world and in sub-level plots and, with Sable, the sub-levels loaded, in a `loaded` row.
