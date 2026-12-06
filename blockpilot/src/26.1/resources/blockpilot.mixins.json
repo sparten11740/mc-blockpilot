@@ -34,6 +34,7 @@
     "FramerateLimitTrackerMixin",
     "GameRendererMixin",
     "GraphicsPresetMixin",
+    "GpuTimeMixin",
     "GuiMixin",
     "InputConstantsMixin",
     "InputKeyAccessor",

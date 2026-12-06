@@ -145,6 +145,8 @@ final class PerfCapture {
     private int[] tickWork = new int[4];
     private int[] endedTickWork = new int[4];
     private final List<Double> frameMillis = Collections.synchronizedList(new ArrayList<>());
+    private final List<Double> gpuMillis = Collections.synchronizedList(new ArrayList<>());
+    private final Double loadStart;
     private long lastFrame;
     private final AtomicLong sectionRebuilds = new AtomicLong();
     private final Traffic clientbound = new Traffic();
@@ -184,6 +186,7 @@ final class PerfCapture {
         heapPeak = heapStart;
         gcCountStart = gcCount();
         gcTimeStart = gcTime();
+        loadStart = loadAverage();
         startNanos = System.nanoTime();
     }
 
@@ -347,6 +350,10 @@ final class PerfCapture {
         (toClient ? clientbound : serverbound).addBytes(type, bytes);
     }
 
+    void gpuFrame(long nanos) {
+        gpuMillis.add(nanos / 1e6);
+    }
+
     void frame() {
         long now = System.nanoTime();
         if (lastFrame != 0) {
@@ -400,6 +407,10 @@ final class PerfCapture {
         JsonObject summary = new JsonObject();
         summary.addProperty("name", name);
         summary.addProperty("duration_s", round(seconds));
+        JsonObject load = new JsonObject();
+        load.addProperty("start", loadStart);
+        load.addProperty("end", loadAverage());
+        summary.add("load_1m", load);
 
         double[] ticks;
         long[] labels;
@@ -462,6 +473,13 @@ final class PerfCapture {
         frameTime.addProperty("p95", round(Stats.percentile(frames, 0.95)));
         frameTime.addProperty("max", round(Stats.max(frames)));
         client.add("frame_ms", frameTime);
+        double[] gpu = toArray(gpuMillis);
+        JsonObject gpuTime = new JsonObject();
+        gpuTime.addProperty("avg", gpu.length == 0 ? null : round(Stats.average(gpu)));
+        gpuTime.addProperty("p95", gpu.length == 0 ? null : round(Stats.percentile(gpu, 0.95)));
+        gpuTime.addProperty("max", gpu.length == 0 ? null : round(Stats.max(gpu)));
+        gpuTime.addProperty("frames", gpu.length);
+        client.add("gpu_ms", gpuTime);
         client.addProperty("frames", frames.length);
         client.add("block_entity_renderers", renderers.ranked(frames.length, "ms_per_frame"));
         client.add("entity_renderers", entityRenderers.ranked(frames.length, "ms_per_frame"));
@@ -659,5 +677,11 @@ final class PerfCapture {
             total += Math.max(0, bean.getCollectionTime());
         }
         return total;
+    }
+
+    /** The 1-minute load average, or null where the system has none. */
+    private static Double loadAverage() {
+        double load = ManagementFactory.getOperatingSystemMXBean().getSystemLoadAverage();
+        return load < 0 ? null : round(load);
     }
 }

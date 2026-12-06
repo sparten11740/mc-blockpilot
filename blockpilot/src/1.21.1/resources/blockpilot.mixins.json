@@ -37,6 +37,7 @@
     "FrozenLevelMixin",
     "FrozenSpawnMixin",
     "GameRendererMixin",
+    "GpuTimeMixin",
     "GuiMixin",
     "InputConstantsMixin",
     "InputKeyAccessor",

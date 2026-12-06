@@ -91,7 +91,8 @@ public final class PerfCommands {
                 + "changes the server sends to clients per block, block entity type and sub-level, and the 50 "
                 + "positions with the most (a capture tracks the first 65,536 positions it sees; "
                 + "block_change_positions_untracked counts the changes at the others), "
-                + "client FPS/1% low/frame times, block-entity and entity renderer time per type, particle tick and "
+                + "client FPS/1% low/frame times, GPU time per frame the game timed, the 1-minute load average at "
+                + "start and end, block-entity and entity renderer time per type, particle tick and "
                 + "render time per type with live counts and the mod and class that spawned them on the client or "
                 + "sent them on the integrated server, "
                 + "render-level stage time (NeoForge and Forge), section rebuilds, "
@@ -404,7 +405,7 @@ public final class PerfCommands {
         return reply;
     }
 
-    /** One line: duration, MSPT, TPS, FPS and 1% low, the file; the full summary as a JSON-only field. */
+    /** One line: duration, MSPT, TPS, FPS and 1% low, GPU time, load, the file; the whole summary as JSON only. */
     private static Fields overview(JsonObject summary, Path file) {
         JsonObject server = summary.getAsJsonObject("server");
         JsonObject client = summary.getAsJsonObject("client");
@@ -417,8 +418,15 @@ public final class PerfCommands {
                 .append(number(server, "tps"));
         }
         JsonObject fps = client.getAsJsonObject("fps");
-        text.append(" fps=").append(number(fps, "avg")).append(" low1%=").append(number(fps, "low_1pct"))
-            .append(" rebuilds/s=").append(number(client.getAsJsonObject("sections"), "per_s"));
+        text.append(" fps=").append(number(fps, "avg")).append(" low1%=").append(number(fps, "low_1pct"));
+        JsonObject gpu = client.getAsJsonObject("gpu_ms");
+        text.append(" gpu_ms=").append(gpu.get("avg").isJsonNull() ? "-" : number(gpu, "avg") + '/' + number(gpu, "p95")
+            + '/' + number(gpu, "max"));
+        text.append(" rebuilds/s=").append(number(client.getAsJsonObject("sections"), "per_s"));
+        JsonObject load = summary.getAsJsonObject("load_1m");
+        if (!load.get("start").isJsonNull()) {
+            text.append(" load=").append(number(load, "start")).append('/').append(number(load, "end"));
+        }
         return new Fields().put("summary", summary, text.toString()).bare("file", file.toString());
     }
 

@@ -202,6 +202,19 @@ public final class Perf {
         }
     }
 
+    /** Whether the game should time its frames on the GPU, as for the debug screen's GPU line. */
+    public static boolean timesGpu() {
+        return active;
+    }
+
+    /** A frame's GPU time, as the game reads it from a finished timer query; on the client thread. */
+    public static long gpuFrame(long nanos) {
+        if (active) {
+            current.gpuFrame(nanos);
+        }
+        return nanos;
+    }
+
     /** Once per client tick: samples heap use. */
     public static void clientTick() {
         if (active) {
