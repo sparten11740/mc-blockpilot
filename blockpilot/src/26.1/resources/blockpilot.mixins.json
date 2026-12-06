@@ -67,7 +67,8 @@
     "SodiumMeshingTaskMixin",
     "SoundEngineAccessor",
     "SoundEngineMixin",
-    "SoundManagerAccessor"
+    "SoundManagerAccessor",
+    "TimerQueryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -351,7 +351,10 @@ final class PerfCapture {
     }
 
     void gpuFrame(long nanos) {
-        gpuMillis.add(nanos / 1e6);
+        // No frame takes no GPU time: a 0 is a driver that gave none.
+        if (nanos > 0) {
+            gpuMillis.add(nanos / 1e6);
+        }
     }
 
     void frame() {

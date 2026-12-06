@@ -3,7 +3,9 @@ package dev.blockpilot.mixin;
 //? if >=1.21.11 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 *///?}
+//? if <26.2 {
 import com.mojang.blaze3d.systems.TimerQuery;
+//?}
 import dev.blockpilot.game.perf.Perf;
 import net.minecraft.client.Minecraft;
 //? if <1.21 {
@@ -17,7 +19,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Times frames on the GPU while a capture runs, with the timer query behind the debug screen's GPU line: the frame
- * method sees that line as shown, and each query it reads once done goes to the capture. The screen stays as it was.
+ * method sees that line as shown, and each query it reads once done goes to the capture (from 26.2, through
+ * {@link TimerQueryMixin}). The screen stays as it was.
  */
 @Mixin(Minecraft.class)
 abstract class GpuTimeMixin {
@@ -57,12 +60,6 @@ abstract class GpuTimeMixin {
         target = "Lcom/mojang/blaze3d/systems/TimerQuery$FrameProfile;get()J"))
     private long blockpilot$gpuTime(TimerQuery.FrameProfile profile) {
         return Perf.gpuFrame(profile.get());
-    }
-    *///?} else {
-    /*@Redirect(method = "renderFrame", at = @At(value = "INVOKE",
-        target = "Lcom/mojang/blaze3d/systems/TimerQuery;get()J"))
-    private long blockpilot$gpuTime(TimerQuery query) {
-        return Perf.gpuFrame(query.get());
     }
     *///?}
 }
