@@ -68,7 +68,7 @@ import net.minecraft.world.phys.AABB;
 public final class PerfCommands {
     private static final int TOP = 5;
     private static final Gson GSON = new GsonBuilder().create();
-    private static final Gson PRETTY = new GsonBuilder().setPrettyPrinting().create();
+    private static final Gson PRETTY = new GsonBuilder().setPrettyPrinting().serializeNulls().create();
     private static final int COUNT_WAIT_TICKS = 100;
     /** The share of the whole profile a section needs for its own row in the text reply, in percent. */
     private static final double SECTION_ROW_MIN = 5;
