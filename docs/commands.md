@@ -338,6 +338,10 @@ needs full isolation.
   - FPS and 1% low, time per block-entity and entity type, per renderer, per particle type with live counts and the
     mod and class that spawned them, or for those the server sent `server` and, in singleplayer, the mod and class that
     sent them, and per render stage on NeoForge and Forge;
+  - GPU time per frame (`gpu_ms`: average, p95, max and the `frames` timed), from the timer query behind the debug
+    screen's GPU line, which the game reads a few frames after each frame it times, so not every frame is timed; null
+    times where the driver has no timer queries;
+  - the machine's 1-minute load average at the capture's start and end (`load_1m`; null on Windows);
   - network, counting the packets inside bundles by their own type too;
   - the chunks loaded in the world and in sub-level plots and, with Sable, the sub-levels loaded, in a `loaded` row.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 (unreleased)
+
+- **GPU time and machine load in `perf`:** a capture reports the GPU time per frame from the game's own timer query
+  (`gpu_ms`, with the frames timed) and the 1-minute load average at its start and end (`load_1m`); the `perf stop`
+  line names both.
+
 ## 1.6.0 (2026-12-04)
 
 - **Minecraft 1.21:** NeoForge and Fabric jars for 1.21, built from the same sources as 1.21.1's.
