@@ -1671,7 +1671,10 @@ def main():
         ("tick control", "tick freeze; tick step 10; tick unfreeze", [r"frozen=true", r"frozen=false"]),
         ("wait until", "wait block ~0,-1,0 until id==grass_block timeout=2s", [r"ok \d"]),
         ("sample", "sample status every 2t x3", [r"samples=3"]),
-        ("perf", "perf start smoke; wait 1s; perf stop", [r"smoke \d", r"mspt="]),
+        # The GPU time of the frames the game timed, and the load average, which Windows doesn't have.
+        ("perf", "perf start smoke; wait 1s; perf stop",
+         [r"smoke \d", r"mspt=", r"gpu_ms=[\d.]+/[\d.]+/[\d.]+ ",
+          *([r" load=[\d.]+/[\d.]+"] if os.name != "nt" else [])]),
         ("perf for a duration", "perf 1s timed", [r"timed \d", r"mspt="]),
         ("perf times renderers and counts rebuilds",
          f"{CLEAR}; {AIMED}; server as=player setblock ~ ~ ~3 minecraft:chest; "
