@@ -190,8 +190,15 @@ def version_steps(version):
                   f"key press key.drop; wait 5t; status; key down {drop_all}; wait 2t; key press key.drop; wait 5t; "
                   f"key up {drop_all}; status; server kill @e[type=item]",
                   [r"hand:cobblestone x15", r"!hand:cobblestone x15[\s\S]*\bhand:"])
+    # The GPU time of the frames the game timed (none on macOS from 26.2: its OpenGL gives the game's timestamp queries
+    # no time) and the load average, which Windows doesn't have.
+    gpu_time = r"[\d.]+/[\d.]+/[\d.]+"
+    if sys.platform == "darwin" and version >= (26, 2):
+        gpu_time = f"(-|{gpu_time})"
+    perf = ("perf start smoke; wait 1s; perf stop",
+            [r"smoke \d", r"mspt=", rf"gpu_ms={gpu_time} ", *([r" load=[\d.]+/[\d.]+"] if os.name != "nt" else [])])
     return [("graphics option sets and resets", *graphics), ("key names are the game's", *function_key),
-            ("a held key is seen when the game polls for it", *polled_key)]
+            ("a held key is seen when the game polls for it", *polled_key), ("perf", *perf)]
 
 
 def test_world_rules(version):
@@ -1671,10 +1678,6 @@ def main():
         ("tick control", "tick freeze; tick step 10; tick unfreeze", [r"frozen=true", r"frozen=false"]),
         ("wait until", "wait block ~0,-1,0 until id==grass_block timeout=2s", [r"ok \d"]),
         ("sample", "sample status every 2t x3", [r"samples=3"]),
-        # The GPU time of the frames the game timed, and the load average, which Windows doesn't have.
-        ("perf", "perf start smoke; wait 1s; perf stop",
-         [r"smoke \d", r"mspt=", r"gpu_ms=[\d.]+/[\d.]+/[\d.]+ ",
-          *([r" load=[\d.]+/[\d.]+"] if os.name != "nt" else [])]),
         ("perf for a duration", "perf 1s timed", [r"timed \d", r"mspt="]),
         ("perf times renderers and counts rebuilds",
          f"{CLEAR}; {AIMED}; server as=player setblock ~ ~ ~3 minecraft:chest; "
