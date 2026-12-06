@@ -17,6 +17,7 @@ the system has none. The debug screen SHALL stay as it was.
 - **THEN** `load_1m` reports start 2 and end 9
 
 #### Scenario: No timer queries
-- **WHEN** the graphics driver offers no timer queries
+- **WHEN** the graphics driver offers no timer queries, or answers them with
+  no time
 - **THEN** `gpu_ms` reports 0 frames timed and null times, and the capture
   succeeds

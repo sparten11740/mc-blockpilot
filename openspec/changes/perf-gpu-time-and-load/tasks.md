@@ -2,7 +2,7 @@
 
 ## 1. Capture
 
-- [ ] 1.1 Add `GpuTimeMixin`: turn on the frame method's GPU timing while a capture runs and pass each finished query's nanoseconds to `Perf` (D1); verify it applies on every target, with no mixin error in the dev clients
+- [ ] 1.1 Add `GpuTimeMixin`: turn on the frame method's GPU timing while a capture runs and pass each finished query's nanoseconds to `Perf`, from 26.2 through `TimerQueryMixin` (D1); verify it applies on every target, with no mixin error in the dev clients
 - [ ] 1.2 Report `client.gpu_ms` and `load_1m` in the summary, and both in the `perf stop` line (D2); verify a capture on a dev client names a GPU time and the load average
 
 ## 2. Tests and docs
