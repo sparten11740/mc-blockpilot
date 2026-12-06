@@ -627,12 +627,18 @@ def check_chat_window_lines(game_dir):
 
 
 def check_capture_names(game_dir):
-    """A capture name may hold a plus, and an error names a bad one."""
+    """A capture name may hold a plus, its file names the GPU time and load fields even when null, and an error names
+    a bad name."""
     _, output = run(game_dir, "perf start smoke+plus; wait 2t; perf stop; ?perf start ../smoke")
     path = os.path.join(game_dir, "blockpilot", "perf", "smoke+plus.json")
     problems = []
     if os.path.exists(path):
+        with open(path, encoding="utf-8") as file:
+            summary = json.load(file)
         os.remove(path)
+        fields = sorted(summary["client"]["gpu_ms"]), sorted(summary["load_1m"])
+        if fields != (["avg", "frames", "max", "p95"], ["end", "start"]):
+            problems.append(f"the file's gpu_ms and load_1m hold {fields}")
     else:
         problems.append(f"no {path}: {output.strip()[-200:]}")
     if not re.search(r"^err syntax capture names .* not \.\./smoke$", output, re.MULTILINE):
