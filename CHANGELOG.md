@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.0 (unreleased)
+## 1.7.0 (2026-12-07)
 
 - **GPU time and machine load in `perf`:** a capture reports the GPU time per frame from the game's own timer query
   (`gpu_ms`, with the frames timed) and the 1-minute load average at its start and end (`load_1m`); the `perf stop`
