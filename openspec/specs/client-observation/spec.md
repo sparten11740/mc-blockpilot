@@ -280,6 +280,20 @@ From 26.1 on, where Fast, Fancy and Fabulous became presets, `graphicsPreset`,
 - **THEN** the result is `err syntax`, and `option` lists `graphicsPreset`,
   `cutoutLeaves` and `improvedTransparency`
 
+### Requirement: Idle frame-rate limit option
+From 1.21.11 on, `inactivityFpsLimit` SHALL set the game's frame-rate limit for
+an idle player: `afk`, the game's default, caps the frame rate at 30 after a
+minute without keyboard or mouse input and at 10 after ten minutes, and
+`minimized` lowers it only while the window is minimized. Blockpilot's `key`
+and `mouse` count as input; walking, `goto` and `wait` don't.
+
+#### Scenario: Frame times without the idle limit
+- **WHEN** on 26.3 the game has had no keyboard or mouse input for two minutes
+  and an agent runs `option enableVsync off; option maxFps 260; option
+  inactivityFpsLimit minimized`
+- **THEN** the game renders without a frame-rate cap instead of at 30 frames a
+  second
+
 ### Requirement: Option values
 Choices SHALL be written by name in lower case (`fast`, `fancy`, `fabulous`),
 switches as `on|off`, and numbers within the option's range. Anything else

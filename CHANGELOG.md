@@ -5,6 +5,10 @@
 - **Hidden widgets in `screen`:** a widget the screen hides, the recipe book included, is marked `hidden`
   (`"visible": false` in JSON), as a disabled one is marked `inactive`, so a script or test can check that something
   hid and skip what a player can't see. A hidden list lists none of its rows.
+- **`option inactivityFpsLimit`:** from 1.21.11, sets the game's frame-rate limit for an idle player. `minimized` lifts
+  the cap the game puts on after a minute without keyboard or mouse input, 30 fps and 10 after ten minutes, so
+  frame-time checks can measure an uncapped frame rate. Blockpilot's `key` and `mouse` count as input; walking, `goto`
+  and `wait` don't.
 
 ## 1.7.0 (2026-12-07)
 

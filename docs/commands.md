@@ -138,11 +138,15 @@ the player turns agent control off (F8) and when the game closes; Blockpilot's o
 `create world`, snapshots) keep them. The log names what was put back. Names are those of the running version's
 `options.txt`: from 26.1, where Fast, Fancy and Fabulous became presets, `graphicsPreset`, `cutoutLeaves` and
 `improvedTransparency` take the place of `graphicsMode`. A preset sets a dozen other options; `option reset` puts
-those back too. Each sound category's volume, from 0 to 1, is `soundCategory_<category>` (`soundCategory_master`,
-`soundCategory_music`, `soundCategory_block`, …; `soundCategory_ui` from 26.1). `hud` takes `on` and `off`, as F1
-switches, and `clean`, which makes frames clean as `screenshot`'s `hud=clean` does until it is set back. While a
-`screenshot` or `record` shows the HUD its own way, `option hud` reads and sets the HUD as that capture will leave it,
-and what a capture does is never taken for an agent's change.
+those back too. From 1.21.11, `inactivityFpsLimit` is the game's frame-rate limit for an idle player: `afk`, the game's
+default, caps the frame rate at 30 after a minute without keyboard or mouse input and at 10 after ten minutes, and
+`minimized` lowers it only while the window is minimized, so frame times can be measured uncapped. Blockpilot's `key`
+and `mouse` count as input; walking, `goto` and `wait` don't. Each sound category's volume, from 0 to 1, is
+`soundCategory_<category>` (`soundCategory_master`, `soundCategory_music`, `soundCategory_block`, …;
+`soundCategory_ui` from 26.1). `hud` takes `on` and `off`, as F1 switches, and `clean`, which makes frames clean as
+`screenshot`'s `hud=clean` does until it is set back. While a `screenshot` or `record` shows the HUD its own way,
+`option hud` reads and sets the HUD as that capture will leave it, and what a capture does is never taken for an agent's
+change.
 
 ## movement
 
@@ -337,9 +341,10 @@ needs full isolation.
   - the block changes the integrated server sends to clients per block, block entity and sub-level, and the 50
     busiest positions (absolute, in the plot aboard a sub-level; the overview's `change at` rows; changes at positions
     past the first 65,536 a capture sees count as `block_change_positions_untracked`);
-  - FPS and 1% low, time per block-entity and entity type, per renderer, per particle type with live counts and the
-    mod and class that spawned them, or for those the server sent `server` and, in singleplayer, the mod and class that
-    sent them, and per render stage on NeoForge and Forge;
+  - FPS and 1% low (`option inactivityFpsLimit minimized` keeps an idle client from capping them), time per block-entity
+    and entity type, per renderer, per particle type with live counts and the mod and class that spawned them, or for
+    those the server sent `server` and, in singleplayer, the mod and class that sent them, and per render stage on
+    NeoForge and Forge;
   - GPU time per frame (`gpu_ms`: average, p95, max and the `frames` timed), from the timer query behind the debug
     screen's GPU line, which the game reads a few frames after each frame it times, so not every frame is timed; null
     times where the driver has no timer queries or gives them no time, as macOS's OpenGL does from 26.2;
