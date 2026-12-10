@@ -108,7 +108,7 @@ long as the recording did on the wall clock.
   and its length still matches the wall clock
 
 ### Requirement: No idle frame-rate limit while recording
-From 26.1 on, while a recording runs, the game's frame-rate limit for a
+From 1.21.11 on, while a recording runs, the game's frame-rate limit for a
 player without input SHALL NOT apply. The `maxFps` option still does.
 
 #### Scenario: Long take without input
