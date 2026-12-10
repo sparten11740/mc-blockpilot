@@ -34,6 +34,7 @@ import subprocess
 import sys
 import threading
 import time
+import zlib
 
 # Read-only commands that must not move, turn or reselect anything, nor make the client send packets.
 PERCEPTION = ["status", "look 8", "find grass_block 4 2", "block ~0,-1,0", "block ~0,-1,0 side=server",
@@ -237,13 +238,19 @@ def upright(sky, ground):
     return sky[2] > sky[0] and ground[2] < ground[0]
 
 
-def advancements_button(game_dir):
-    """Opens the pause menu and returns its button for the advancements, a screen of their own on every version."""
+def pause_menu(game_dir):
+    """Opens the pause menu and returns `screen full` of it with the match of its button for the advancements, a screen
+    of their own on every version: the button's index, then its bounds."""
     _, output = run(game_dir, "key escape; wait 5t; screen full")
-    widget = re.search(r"\bw(\d+):button \"Advancements\"", output)
-    if not widget:
+    button = re.search(r'\bw(\d+):button "Advancements"[^\n]*@(\d+),(\d+),(\d+),(\d+)', output)
+    if not button:
         raise AssertionError(f"no Advancements button: {output.strip()}")
-    return f"w{widget.group(1)}"
+    return output, button
+
+
+def advancements_button(game_dir):
+    """Opens the pause menu and returns its button for the advancements."""
+    return f"w{pause_menu(game_dir)[1].group(1)}"
 
 
 def check_buttons_in_screen(game_dir):
@@ -328,6 +335,84 @@ def check_frame_upright(game_dir):
                               "option reset")
     sky, ground = means(output, "top"), means(output, "bottom")
     return None if upright(sky, ground) else f"sky {sky}, ground {ground}"
+
+
+def png_rows(path):
+    """The pixel rows of an 8-bit, non-interlaced RGB or RGBA PNG, each a list of pixel tuples."""
+    with open(path, "rb") as source:
+        data = source.read()
+    position, header, parts = 8, None, []
+    while position < len(data):
+        length, kind = struct.unpack(">I4s", data[position:position + 8])
+        body = data[position + 8:position + 8 + length]
+        if kind == b"IHDR":
+            header = struct.unpack(">IIBBBBB", body)
+        elif kind == b"IDAT":
+            parts.append(body)
+        position += length + 12
+    assert header and header[2] == 8 and header[3] in (2, 6) and header[6] == 0, header
+    width, height, _, colour, _, _, _ = header
+    channels = 3 if colour == 2 else 4
+    stride = width * channels
+    raw = zlib.decompress(b"".join(parts))
+    rows, above = [], bytearray(stride)
+    for y in range(height):
+        start = y * (stride + 1)
+        method, line = raw[start], bytearray(raw[start + 1:start + 1 + stride])
+        assert method <= 4, f"PNG filter {method}"
+        for x in range(stride):
+            left = line[x - channels] if x >= channels else 0
+            corner = above[x - channels] if x >= channels else 0
+            if method == 1:
+                line[x] = (line[x] + left) & 255
+            elif method == 2:
+                line[x] = (line[x] + above[x]) & 255
+            elif method == 3:
+                line[x] = (line[x] + (left + above[x]) // 2) & 255
+            elif method == 4:
+                guess = left + above[x] - corner
+                near = min((abs(guess - left), 0, left), (abs(guess - above[x]), 1, above[x]),
+                           (abs(guess - corner), 2, corner))
+                line[x] = (line[x] + near[2]) & 255
+        rows.append([tuple(line[x:x + channels]) for x in range(0, stride, channels)])
+        above = line
+    return rows
+
+
+def check_screenshot_exact(game_dir):
+    """A screenshot at its crop's own size holds the frame's pixels: a pause menu button, drawn on the GUI's grid,
+    comes out in whole blocks of GUI scale by GUI scale pixels, which resampling would blur at their edges."""
+    output, button = pause_menu(game_dir)
+    size = re.search(r"\bsize (\d+)x(\d+)", output)
+    scale = re.search(r"\bscale(\d+)(\.0)?\b", output)
+    if not (size and scale):
+        return f"no size or scale: {output.strip()[:400]}"
+    width, height, step = int(size.group(1)), int(size.group(2)), int(scale.group(1))
+    x, y, w, h = map(int, button.groups()[1:])
+    # A skip closes the menu itself: only a failure has it closed for the check.
+    if step < 2 or (x + w + 4) * step > 1280:
+        run(game_dir, "close")
+        raise Skipped(f"at GUI scale {step}, units are one pixel" if step < 2
+                      else "the crop would be wider than screenshot's 1280 pixels, so resized")
+    # From the frame's corner, so the image's pixels are the frame's, a little past the button.
+    crop = f"0,0,{min(1.0, (x + w + 4) / width):.4f},{min(1.0, (y + h + 4) / height):.4f}"
+    _, output = run(game_dir, f"screenshot 1280 crop={crop}; close")
+    shot = re.search(r"^ok (.+?\.png) t\d+", output, re.MULTILINE)
+    if not shot:
+        return f"no screenshot: {output.strip()[:400]}"
+    try:
+        rows = png_rows(shot.group(1))
+    except (OSError, struct.error, zlib.error) as error:
+        return f"unreadable screenshot: {error!r}"
+    units = [(unit_x, unit_y) for unit_y in range(y, y + h) for unit_x in range(x, x + w)]
+    # The button's outline, face and label, so that an image of one colour can't pass.
+    colours = {rows[unit_y * step][unit_x * step] for unit_x, unit_y in units}
+    if len(colours) < 3:
+        return f"no button in the screenshot: {len(colours)} colours"
+    blurred = sum(1 for unit_x, unit_y in units
+                  if len({rows[unit_y * step + down][unit_x * step + across]
+                          for down in range(step) for across in range(step)}) > 1)
+    return None if blurred == 0 else f"{blurred} of {w * h} GUI units of the button aren't whole at scale {step}"
 
 
 def check_world_position_in_frame(game_dir):
@@ -1774,6 +1859,7 @@ def main():
         ("mouse move moves the cursor in a screen", lambda: check_cursor_moves(args.game_dir)),
         ("a server step right after the game menu closes runs", lambda: check_server_after_pause(args.game_dir)),
         ("frames are upright", lambda: check_frame_upright(args.game_dir)),
+        ("a screenshot at its own size is exact", lambda: check_screenshot_exact(args.game_dir)),
         ("pixels finds a world position", lambda: check_world_position_in_frame(args.game_dir)),
         ("hud off hides the hud", lambda: check_hud_hides(args.game_dir)),
         ("perf counts live particles", lambda: check_live_particles(args.game_dir)),
