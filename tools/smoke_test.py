@@ -200,8 +200,16 @@ def version_steps(version):
         gpu_time = f"(-|{gpu_time})"
     perf = ("perf start smoke; wait 1s; perf stop",
             [r"smoke \d", r"mspt=", rf"gpu_ms={gpu_time} ", *([r" load=[\d.]+/[\d.]+"] if os.name != "nt" else [])])
+    # The game's frame-rate limit for a player without input came in 1.21.2.
+    if version >= (1, 21, 11):
+        # From afk whatever the client had, so the option counts as changed.
+        idle_limit = ("option inactivityFpsLimit afk; option inactivityFpsLimit minimized; option reset",
+                      [r"inactivityFpsLimit minimized was afk", r"restored inactivityFpsLimit"])
+    else:
+        idle_limit = "?option inactivityFpsLimit minimized", [r"^err syntax unknown option inactivityFpsLimit"], True
     return [("graphics option sets and resets", *graphics), ("key names are the game's", *function_key),
-            ("a held key is seen when the game polls for it", *polled_key), ("perf", *perf)]
+            ("a held key is seen when the game polls for it", *polled_key), ("perf", *perf),
+            ("the idle frame-rate limit option sets and resets", *idle_limit)]
 
 
 def test_world_rules(version):
