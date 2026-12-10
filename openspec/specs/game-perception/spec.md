@@ -137,6 +137,12 @@ commands can target any widget, including unlabelled modded widgets.
 - **THEN** both are listed with their kind and bounds, and the icon button with
   its tooltip text when it has one
 
+#### Scenario: Hidden and disabled widgets
+- **WHEN** a screen hides a widget, as a book and quill hides its back button on
+  the first page, or disables one
+- **THEN** `screen` still lists it, marked `hidden` (`"visible": false` in
+  JSON) or `inactive` (`"active": false`)
+
 ### Requirement: Rows of lists on screens
 `screen` SHALL list a list widget (an options list, the controls, a world or
 mod list) with its row count, followed by the rows in view as widgets of their
@@ -146,6 +152,11 @@ own: a row's own widgets, or the row itself with its label.
 - **WHEN** Video Settings is open
 - **THEN** `screen` lists the options list and, as their own `w<i>`, the
   sliders and buttons of its rows in view, which `click w<i>` reaches
+
+#### Scenario: Hidden list
+- **WHEN** a screen hides a list
+- **THEN** `screen` lists the list, marked `hidden`, and none of its rows, as
+  it shows none
 
 ### Requirement: Screenshot
 `screenshot [width]` (MCP tool `screenshot`) SHALL capture the next rendered

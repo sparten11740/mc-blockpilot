@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 (unreleased)
+
+- **Hidden widgets in `screen`:** a widget the screen hides, the recipe book included, is marked `hidden`
+  (`"visible": false` in JSON), as a disabled one is marked `inactive`, so a script or test can check that something
+  hid and skip what a player can't see. A hidden list lists none of its rows.
+
 ## 1.7.0 (2026-12-07)
 
 - **GPU time and machine load in `perf`:** a capture reports the GPU time per frame from the game's own timer query

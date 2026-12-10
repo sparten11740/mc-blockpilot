@@ -201,7 +201,9 @@ and what a capture does is never taken for an agent's change.
 ## gui
 
 - `screen`: what is on screen, with its widgets and slots; lists rows of lists as `w<i>` too, and the creative
-  inventory's tabs on its current page as `t<i>:tab "<name>" @x,y,w,h`, the open one `selected`.
+  inventory's tabs on its current page as `t<i>:tab "<name>" @x,y,w,h`, the open one `selected`. A widget the screen
+  hides is marked `hidden` (`"visible": false` in JSON), a disabled one `inactive` (`"active": false`), and a hidden
+  list lists no rows.
 - `cursor <x,y|w<i>>`: moves the mouse pointer.
 - `click <x,y|w<i>|s<slot>> [button]`: `w<i>` is a widget's centre, as `screen` numbers them.
 - `close`: closes the screen.

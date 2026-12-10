@@ -52,6 +52,9 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+//? if <26.4 {
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+//?}
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -264,6 +267,12 @@ final class Screens {
     }
 
     private static void rows(AbstractSelectionList<?> list, List<Item> out) {
+        //? if >=1.21 {
+        // A hidden list shows no rows.
+        if (!visible(list)) {
+            return;
+        }
+        //?}
         SelectionListAccessor geometry = (SelectionListAccessor) list;
         for (int index = 0; index < list.children().size(); index++) {
             int top = geometry.blockpilot$rowTop(index);
@@ -300,6 +309,9 @@ final class Screens {
             if (widget instanceof Checkbox checkbox) {
                 fields.put("checked", checkbox.selected(), checkbox.selected() ? "checked" : "unchecked");
             }
+            if (!visible(widget)) {
+                fields.put("visible", false, "hidden");
+            }
             if (!widget.active) {
                 fields.put("active", false, "inactive");
             }
@@ -312,6 +324,12 @@ final class Screens {
                 fields.put("tooltip", true, "has_tooltip");
             }
         }
+        //? if <26.4 {
+        // Before 26.4 the recipe book is no widget but hides as one.
+        if (listener instanceof RecipeBookComponent book && !book.isVisible()) {
+            fields.put("visible", false, "hidden");
+        }
+        //?}
         if (listener instanceof ObjectSelectionList.Entry<?> entry) {
             String label = rowLabel(entry.getNarration());
             fields.put("label", label, "\"" + label + "\"");
@@ -326,6 +344,14 @@ final class Screens {
                 + bounds.get(3));
         }
         return fields;
+    }
+
+    private static boolean visible(AbstractWidget widget) {
+        //? if >=26.4 {
+        /*return widget.isVisible();
+        *///?} else {
+        return widget.visible;
+        //?}
     }
 
     /** A row's narration without the narrator's "Selected …" phrasing: its parts, such as a world's name and mode. */
