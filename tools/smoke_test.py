@@ -61,6 +61,9 @@ CLEAR = "?server setblock 6 -57 6 minecraft:stone; server fill -3 -60 -3 6 -57 6
 # A chest beside the player, open, with 16 saplings in its first slot.
 CHEST = f"{CLEAR}; {AIMED}; server as=player setblock ~3 ~ ~ minecraft:chest; " \
         "server item replace block ~3 ~ ~ container.0 with minecraft:oak_sapling 16; open ~3,0,0"
+# A book and quill open, which hides its back button on the first page; labelled "Previous Page" from 1.21.11.
+BOOK = f"{CLEAR}; {AIMED}; server item replace entity @p hotbar.7 with minecraft:writable_book; select 7; wait 3t; " \
+       "mouse click right; wait 5t"
 
 
 class Skipped(Exception):
@@ -241,6 +244,19 @@ def check_buttons_in_screen(game_dir):
                               "close")
     changed = re.search(r"^ok advancements", output, re.MULTILINE)
     return None if changed else f"the screen didn't change: {output.strip()}"
+
+
+def check_hidden_widget_in_json(game_dir):
+    """In JSON, `screen` gives the book's hidden back button "visible": false, and its Done button no such field."""
+    code, output = run(game_dir, f"{BOOK}; screen; close", as_json=True)
+    if code != 0:
+        return f"exit {code}: {output.strip()[:400]}"
+    rows = json.loads(output.splitlines()[0])["results"][-2].get("rows", [])
+    buttons = [row for row in rows if row.get("kind") == "button"]
+    hidden = [row.get("label") for row in buttons if row.get("visible") is False]
+    shown = [row.get("label") for row in buttons if "visible" not in row]
+    back = any(label in (None, "Previous Page") for label in hidden)
+    return None if back and "Done" in shown else f"hidden {hidden}, shown {shown}"
 
 
 def check_cursor_stays_across_screens(game_dir):
@@ -1628,6 +1644,12 @@ def main():
          f"{CLEAR}; {AIMED}; server as=player setblock ~ ~ ~2 minecraft:gold_block; "
          "server item replace entity @p hotbar.8 with minecraft:air; select 8; wait 3t; mouse click middle; wait 5t; "
          "inv full", [r"\*8:gold_block"]),
+        ("screen marks a hidden widget", f"{BOOK}; screen; close",
+         [r'\bw\d+:button (?:"Previous Page" )?hidden @', r'\bw\d+:button "Done" @']),
+        # A widget of its own from 26.4, a listener with a visibility of its own before.
+        ("screen marks the closed recipe book hidden",
+         f"{CLEAR}; {AIMED}; server as=player setblock ~2 ~ ~ minecraft:crafting_table; wait 3t; open ~2,0,0; screen; "
+         "close", [r"\bw\d+:\w*RecipeBookComponent\b[^\n]* hidden\b"]),
         ("click s<i> right takes half a stack",
          f"{CHEST}; click s0 right; wait 3t; click s1; wait 3t; nbt ~3,0,0 path=Items[1].{COUNT}; close",
          [r"^ok 8b?$"]),
@@ -1737,6 +1759,7 @@ def main():
         ("messages holds each chat window line once", lambda: check_chat_window_lines(args.game_dir)),
         ("a capture name may hold a plus", lambda: check_capture_names(args.game_dir)),
         ("mouse left in a screen presses a button", lambda: check_buttons_in_screen(args.game_dir)),
+        ("screen gives a hidden widget visible false in JSON", lambda: check_hidden_widget_in_json(args.game_dir)),
         ("the cursor stays when a screen opens another", lambda: check_cursor_stays_across_screens(args.game_dir)),
         ("mouse on slots: right and shift clicks", lambda: check_mouse_on_slots(args.game_dir)),
         ("mouse move turns the camera", lambda: check_camera_turns(args.game_dir)),
