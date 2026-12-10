@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.8.0 (unreleased)
+## 1.8.0 (2026-12-10)
 
 - **Hidden widgets in `screen`:** a widget the screen hides, the recipe book included, is marked `hidden`
   (`"visible": false` in JSON), as a disabled one is marked `inactive`, so a script or test can check that something
