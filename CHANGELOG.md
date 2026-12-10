@@ -9,6 +9,8 @@
   the cap the game puts on after a minute without keyboard or mouse input, 30 fps and 10 after ten minutes, so
   frame-time checks can measure an uncapped frame rate. Blockpilot's `key` and `mouse` count as input; walking, `goto`
   and `wait` don't.
+- **Exact screenshots at full size on 1.21.11 and earlier:** a screenshot or crop at its own width was still put
+  through the game's resizer, which on those versions blurs even at full size. It now holds the frame's pixels.
 
 ## 1.7.0 (2026-12-07)
 

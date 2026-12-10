@@ -226,7 +226,8 @@ no `count`.
 more than the frame's or the crop's own width; with `sheet` it is each tile's
 width. When the image is narrower than the width asked for, or than 512 when
 none is, the reply SHALL carry `width=<n>`, the width it has; otherwise it
-carries no `width`.
+carries no `width`. A frame saved at the frame's or the crop's own size SHALL
+hold its pixels unchanged, as SHALL a sheet's tiles outside their labels.
 
 #### Scenario: Width over the cap
 - **WHEN** an agent runs `screenshot 2560` with frames 2560 pixels wide
@@ -235,6 +236,12 @@ carries no `width`.
 #### Scenario: Width as asked
 - **WHEN** an agent runs `screenshot 640` with frames 1280 pixels wide
 - **THEN** the image is 640 pixels wide and the reply carries no `width`
+
+#### Scenario: Crop at its own size
+- **WHEN** an agent runs `screenshot 1280 crop=0,0,0.5,1` with frames 1708
+  pixels wide
+- **THEN** the image is 854 pixels wide and, pixel for pixel, the left half of
+  the frame, and the reply carries `width=854`
 
 ### Requirement: Entity query
 `entity <e<id>|me>` SHALL answer one entity's motion as the client has it: its

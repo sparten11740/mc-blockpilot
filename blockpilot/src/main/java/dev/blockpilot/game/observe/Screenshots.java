@@ -109,7 +109,12 @@ public final class Screenshots {
             int targetWidth = Math.max(16, Math.min(width, part[2]));
             int targetHeight = Math.max(1, Math.round(part[3] * (targetWidth / (float) part[2])));
             NativeImage scaled = new NativeImage(targetWidth, targetHeight, false);
-            full.resizeSubRectTo(part[0], part[1], part[2], part[3], scaled);
+            if (targetWidth == part[2] && targetHeight == part[3]) {
+                // Before 26.1 the game's resizer blurs even at full size.
+                full.copyRect(scaled, part[0], part[1], 0, 0, part[2], part[3], false, false);
+            } else {
+                full.resizeSubRectTo(part[0], part[1], part[2], part[3], scaled);
+            }
             return scaled;
         }
     }
