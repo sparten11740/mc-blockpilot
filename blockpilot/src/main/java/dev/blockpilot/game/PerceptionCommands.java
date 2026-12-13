@@ -15,6 +15,7 @@ import dev.blockpilot.game.common.BlockFrame;
 import dev.blockpilot.game.common.BlockMatcher;
 import dev.blockpilot.game.common.BlockScan;
 import dev.blockpilot.game.common.ClientScreens;
+import dev.blockpilot.game.common.FrameCaps;
 import dev.blockpilot.game.common.Ids;
 import dev.blockpilot.game.common.Sides;
 import dev.blockpilot.game.observe.AwayCamera;
@@ -88,6 +89,8 @@ final class PerceptionCommands {
             .field("camera", "a placed camera's absolute position, where the last frame drew it")
             .field("cam_fov", "a placed camera's own vertical field of view in degrees (camera … fov=)")
             .field("aboard", "with Sable: the sub-level the player stands on or rides")
+            .field("fps_cap", "from 1.21.11: the frame-rate cap the game puts on by itself, when it does")
+            .field("fps_cap_by", "why: minimized, afk (no keyboard or mouse input) or menu (outside a world)")
             .example("status"));
         registry.register(CommandSpec.query("look", this::look).needsWorld().diffable()
             .group("perception").optionalArg("radius", ArgType.INT)
@@ -160,7 +163,7 @@ final class PerceptionCommands {
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null) {
             String screen = ClientScreens.current() == null ? "none" : Screens.type(ClientScreens.current());
-            return Result.ok(new Fields().bare("state", "menu").bare("screen", screen));
+            return Result.ok(frameCap(new Fields().bare("state", "menu").bare("screen", screen)));
         }
         Fields fields = new Fields()
             .put("pos", Rel.absolute(player.position()), "pos " + Rel.absolute(player.position()))
@@ -245,7 +248,14 @@ final class PerceptionCommands {
                 .hidden("cam_pitch", Math.round(camera.pitch() * 10) / 10.0)
                 .hidden("cam_roll", Math.round(camera.roll() * 10) / 10.0);
         }
-        return Result.ok(fields);
+        return Result.ok(frameCap(fields));
+    }
+
+    /** The frame-rate cap the game puts on by itself, when it does, as {@code fps_cap=10(minimized)}. */
+    private static Fields frameCap(Fields fields) {
+        FrameCaps.current().ifPresent(cap -> fields.put("fps_cap", cap.limit(),
+            "fps_cap=" + cap.limit() + "(" + cap.reason().text() + ")").hidden("fps_cap_by", cap.reason().text()));
+        return fields;
     }
 
     /** What the crosshair hits, as the game itself computed it this frame (works for blocks drawn anywhere). */
