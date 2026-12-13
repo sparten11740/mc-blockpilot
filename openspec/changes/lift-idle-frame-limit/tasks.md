@@ -7,7 +7,7 @@
 ## 2. The cap in replies (game-perception, performance-capture)
 
 - [x] 2.1 Add `FrameCap` and `FrameCaps` in both version trees (D2) and `fps_cap` to `status`, in and outside a world (D3)
-- [ ] 2.2 Count capped frames per reason in `PerfCapture`, give `client.capped` in the summary and `capped=` on the `perf stop` line (D4); unit-test the summary and the line
+- [x] 2.2 Count capped frames per reason in `PerfCapture`, give `client.capped` in the summary and `capped=` on the `perf stop` line (D4); unit-test the summary and the line
 - [ ] 2.3 Add smoke checks: `status` names no `fps_cap` in a world before any key or mouse input, when the game counts the player idle from its start; at the title screen it names `fps_cap=60(menu)` from 1.21.11 and none before; `perf` names no `capped=` and saves `client.capped` empty
 
 ## 3. Docs

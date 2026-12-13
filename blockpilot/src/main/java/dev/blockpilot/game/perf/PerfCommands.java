@@ -46,6 +46,7 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
@@ -91,8 +92,9 @@ public final class PerfCommands {
                 + "changes the server sends to clients per block, block entity type and sub-level, and the 50 "
                 + "positions with the most (a capture tracks the first 65,536 positions it sees; "
                 + "block_change_positions_untracked counts the changes at the others), "
-                + "client FPS/1% low/frame times, GPU time per frame the game timed, the 1-minute load average at "
-                + "start and end, block-entity and entity renderer time per type, particle tick and "
+                + "client FPS/1% low/frame times, the frames the game capped by itself by reason (from 1.21.11, "
+                + "which lifts the idle cap during a capture), GPU time per frame the game timed, the 1-minute load "
+                + "average at start and end, block-entity and entity renderer time per type, particle tick and "
                 + "render time per type with live counts and the mod and class that spawned them on the client or "
                 + "sent them on the integrated server, "
                 + "render-level stage time (NeoForge and Forge), section rebuilds, "
@@ -405,8 +407,11 @@ public final class PerfCommands {
         return reply;
     }
 
-    /** One line: duration, MSPT, TPS, FPS and 1% low, GPU time, load, the file; the whole summary as JSON only. */
-    private static Fields overview(JsonObject summary, Path file) {
+    /**
+     * One line: duration, MSPT, TPS, FPS and 1% low, the frames the game capped by itself, GPU time, load, the file;
+     * the whole summary as JSON only.
+     */
+    static Fields overview(JsonObject summary, Path file) {
         JsonObject server = summary.getAsJsonObject("server");
         JsonObject client = summary.getAsJsonObject("client");
         StringBuilder text = new StringBuilder(summary.get("name").getAsString()).append(' ')
@@ -419,6 +424,11 @@ public final class PerfCommands {
         }
         JsonObject fps = client.getAsJsonObject("fps");
         text.append(" fps=").append(number(fps, "avg")).append(" low1%=").append(number(fps, "low_1pct"));
+        JsonObject capped = client.getAsJsonObject("capped");
+        if (capped.size() > 0) {
+            text.append(" capped=").append(capped.entrySet().stream()
+                .map(entry -> entry.getKey() + ':' + entry.getValue().getAsInt()).collect(Collectors.joining(",")));
+        }
         JsonObject gpu = client.getAsJsonObject("gpu_ms");
         text.append(" gpu_ms=").append(gpu.get("avg").isJsonNull() ? "-" : number(gpu, "avg") + '/' + number(gpu, "p95")
             + '/' + number(gpu, "max"));

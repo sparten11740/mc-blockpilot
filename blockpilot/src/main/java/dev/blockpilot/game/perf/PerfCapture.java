@@ -4,6 +4,7 @@ import static dev.blockpilot.game.perf.Perf.round;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import dev.blockpilot.game.common.FrameCap;
 import dev.blockpilot.game.perf.Perf.Change;
 import dev.blockpilot.game.perf.Perf.Spot;
 import java.lang.management.GarbageCollectorMXBean;
@@ -15,6 +16,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
@@ -145,6 +147,8 @@ final class PerfCapture {
     private int[] tickWork = new int[4];
     private int[] endedTickWork = new int[4];
     private final List<Double> frameMillis = Collections.synchronizedList(new ArrayList<>());
+    /** Frames drawn while the game capped the frame rate by itself, by reason. */
+    private final Map<FrameCap.Reason, Integer> cappedFrames = new ConcurrentHashMap<>();
     private final List<Double> gpuMillis = Collections.synchronizedList(new ArrayList<>());
     private final Double loadStart;
     private long lastFrame;
@@ -357,10 +361,11 @@ final class PerfCapture {
         }
     }
 
-    void frame() {
+    void frame(Optional<FrameCap.Reason> capped) {
         long now = System.nanoTime();
         if (lastFrame != 0) {
             frameMillis.add((now - lastFrame) / 1e6);
+            capped.ifPresent(reason -> cappedFrames.merge(reason, 1, Integer::sum));
         }
         lastFrame = now;
     }
@@ -471,6 +476,13 @@ final class PerfCapture {
         fps.addProperty("avg", round(frames.length == 0 ? 0 : 1000 / Stats.average(frames)));
         fps.addProperty("low_1pct", round(Stats.lowFps(frames, 0.01)));
         client.add("fps", fps);
+        JsonObject capped = new JsonObject();
+        for (FrameCap.Reason reason : FrameCap.Reason.values()) {
+            if (cappedFrames.containsKey(reason)) {
+                capped.addProperty(reason.text(), cappedFrames.get(reason));
+            }
+        }
+        client.add("capped", capped);
         JsonObject frameTime = new JsonObject();
         frameTime.addProperty("avg", round(Stats.average(frames)));
         frameTime.addProperty("p95", round(Stats.percentile(frames, 0.95)));

@@ -1,7 +1,10 @@
 package dev.blockpilot.game.perf;
 
 import com.google.gson.JsonObject;
+import dev.blockpilot.game.common.FrameCap;
+import dev.blockpilot.game.common.FrameCaps;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Performance capture. Instrumented code checks {@link #active} and does nothing else while no capture runs. While one
@@ -198,7 +201,14 @@ public final class Perf {
     /** Once per frame on the client thread. */
     public static void frame() {
         if (active) {
-            current.frame();
+            frame(FrameCaps.current().map(FrameCap::reason));
+        }
+    }
+
+    /** {@code capped}: why the game capped this frame's rate by itself, if it did. */
+    static void frame(Optional<FrameCap.Reason> capped) {
+        if (active) {
+            current.frame(capped);
         }
     }
 

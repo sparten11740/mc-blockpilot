@@ -7,9 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import dev.blockpilot.game.common.FrameCap;
 import dev.blockpilot.protocol.CommandRegistry;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 
@@ -251,6 +254,33 @@ class PerfTest {
         assertEquals("{\"generated\":1,\"loaded\":1,\"sent\":1}", server.get("chunks").toString());
         assertEquals(1, server.get("entities_added").getAsInt());
         assertEquals("[0,0,1]", server.getAsJsonObject("timeline").get("entities_added").toString());
+    }
+
+    @Test
+    void framesTheGameCappedAreCountedByReasonAndNamedOnTheLine() {
+        Perf.start("capped");
+        Perf.frame(Optional.empty());
+        Perf.frame(Optional.of(FrameCap.Reason.MENU));
+        Perf.frame(Optional.of(FrameCap.Reason.MINIMIZED));
+        Perf.frame(Optional.of(FrameCap.Reason.MINIMIZED));
+        Perf.frame(Optional.empty());
+        JsonObject summary = Perf.stop(new JsonObject(), Map.of());
+        JsonObject client = summary.getAsJsonObject("client");
+        // The first frame only starts the clock, as for the frame times.
+        assertEquals(4, client.get("frames").getAsInt());
+        assertEquals("{\"minimized\":2,\"menu\":1}", client.getAsJsonObject("capped").toString());
+        String line = PerfCommands.overview(summary, Path.of("capped.json")).text();
+        assertTrue(line.contains(" capped=minimized:2,menu:1 "), line);
+    }
+
+    @Test
+    void noCappedFramesMeansAnEmptyObjectAndNothingOnTheLine() {
+        Perf.start("uncapped");
+        Perf.frame(Optional.empty());
+        Perf.frame(Optional.empty());
+        JsonObject summary = Perf.stop(new JsonObject(), Map.of());
+        assertEquals("{}", summary.getAsJsonObject("client").getAsJsonObject("capped").toString());
+        assertFalse(PerfCommands.overview(summary, Path.of("uncapped.json")).text().contains("capped="));
     }
 
     @Test
