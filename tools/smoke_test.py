@@ -176,7 +176,7 @@ def use_names_of(version):
     COUNT = "count" if version >= (1, 20, 5) else "Count"
 
 
-def version_steps(version):
+def version_steps(version, world):
     """The steps whose commands or answers depend on the game's version."""
     if version >= (1, 21, 11):
         graphics = "option graphicsPreset fast; option reset", [r"graphicsPreset fast was", r"restored graphicsPreset"]
@@ -199,9 +199,14 @@ def version_steps(version):
     gpu_time = r"[\d.]+/[\d.]+/[\d.]+"
     if sys.platform == "darwin" and version >= (26, 2):
         gpu_time = f"(-|{gpu_time})"
+    # With the window shown, the game puts no cap of its own on the capture's frames.
     perf = ("perf start smoke; wait 1s; perf stop",
-            [r"smoke \d", r"mspt=", rf"gpu_ms={gpu_time} ", *([r" load=[\d.]+/[\d.]+"] if os.name != "nt" else [])])
-    # The game's frame-rate limit for a player without input came in 1.21.2.
+            [r"smoke \d", r"mspt=", rf"gpu_ms={gpu_time} ", *([r" load=[\d.]+/[\d.]+"] if os.name != "nt" else []),
+             r"!capped="])
+    # The game's frame-rate limit for a player without input came in 1.21.2, with the menu's in it.
+    menu_cap = (f"leave; status; join world {world}",
+                [r"^ok menu .*fps_cap=60\(menu\)" if version >= (1, 21, 11) else r"^ok menu (?!.*fps_cap)",
+                 rf"ok joined {world}"])
     if version >= (1, 21, 11):
         # From afk whatever the client had, so the option counts as changed.
         idle_limit = ("option inactivityFpsLimit afk; option inactivityFpsLimit minimized; option reset",
@@ -210,7 +215,8 @@ def version_steps(version):
         idle_limit = "?option inactivityFpsLimit minimized", [r"^err syntax unknown option inactivityFpsLimit"], True
     return [("graphics option sets and resets", *graphics), ("key names are the game's", *function_key),
             ("a held key is seen when the game polls for it", *polled_key), ("perf", *perf),
-            ("the idle frame-rate limit option sets and resets", *idle_limit)]
+            ("the idle frame-rate limit option sets and resets", *idle_limit),
+            ("status names the menu's frame-rate cap from 1.21.11", *menu_cap)]
 
 
 def test_world_rules(version):
@@ -745,9 +751,9 @@ def check_capture_names(game_dir):
         with open(path, encoding="utf-8") as file:
             summary = json.load(file)
         os.remove(path)
-        fields = sorted(summary["client"]["gpu_ms"]), sorted(summary["load_1m"])
-        if fields != (["avg", "frames", "max", "p95"], ["end", "start"]):
-            problems.append(f"the file's gpu_ms and load_1m hold {fields}")
+        fields = sorted(summary["client"]["gpu_ms"]), sorted(summary["load_1m"]), summary["client"].get("capped")
+        if fields != (["avg", "frames", "max", "p95"], ["end", "start"], {}):
+            problems.append(f"the file's gpu_ms, load_1m and capped hold {fields}")
     else:
         problems.append(f"no {path}: {output.strip()[-200:]}")
     if not re.search(r"^err syntax capture names .* not \.\./smoke$", output, re.MULTILINE):
@@ -1633,7 +1639,9 @@ def main():
         ("an unknown game rule fails before a world is made",
          f"?create world {world}-rule rule:noSuchRule=true; status; worlds",
          [r"^err syntax unknown game rule noSuchRule$", r"^ok pos ", f"!{world}-rule"], True),
-        ("status", "wait 1s; status", [r"ok pos -?\d", r"overworld"]),
+        # No key or mouse input yet, so from 1.21.11 the game counts the player idle since its start; an agent drives
+        # it, so no idle cap.
+        ("status", "wait 1s; status", [r"ok pos -?\d", r"overworld", r"!fps_cap"]),
         ("help", "help; help goto; help errors; help server; help wait; help sound; help record; help create; "
                  "help quit; help client; help mods",
          [r"movement:", r"goto <target>", r"no_item", r"function without return, answers ok success=true",
@@ -1808,7 +1816,7 @@ def main():
          [r"rebuilds/s=(0\.[1-9]|[1-9])", r"^  renderer chest ", r"^  entity renderer cow ",
           r"^  particle render flame ", r"^  particle tick flame "]),
         ("snapshot", "snapshot save s1; snapshot list; snapshot restore s1", [r"saved s1", r"restored s1"]),
-    ] + version_steps(version)
+    ] + version_steps(version, world)
     if args.baritone:
         # goto and mine walk through Baritone here, which the other steps don't expect.
         steps = [step for step in steps if step[0] == "create a test world"]
