@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.9.0 (unreleased)
+## 1.9.0 (2026-12-13)
 
 - **No idle frame rate while an agent drives the game:** from 1.21.11, the game's cap for a player without keyboard or
   mouse input, 30 fps after a minute and 10 after ten minutes, no longer applies while an agent is present (a session
