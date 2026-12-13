@@ -2,7 +2,7 @@
 
 ## 1. The idle limit (player-control, performance-capture)
 
-- [ ] 1.1 Lift the `afk` reasons in `FramerateLimitTrackerMixin` while `Focus.keepActive()` holds or `Perf.active` is set (D1); compile on every target
+- [x] 1.1 Lift the `afk` reasons in `FramerateLimitTrackerMixin` while `Focus.keepActive()` holds or `Perf.active` is set (D1); compile on every target
 
 ## 2. The cap in replies (game-perception, performance-capture)
 
