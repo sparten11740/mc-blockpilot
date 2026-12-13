@@ -47,6 +47,6 @@ None.
   `Optional<FrameCap>` (empty before 1.21.11). `PerceptionCommands.status`,
   `PerfCapture`, `PerfCommands`.
 - **Tests:** unit test of the summary's `capped`; `tools/smoke_test.py`
-  checks `status` before any input and at the title screen, and `perf`.
+  checks `status` in a world and at the title screen, and `perf`.
 - **Docs:** `docs/commands.md`, README, CHANGELOG
   (1.9.0, a feature).

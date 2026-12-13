@@ -8,7 +8,8 @@
   (`maxFps`). The `afk` reasons come from the time since the keyboard or
   mouse handler last called `onInputReceived()`, and only while
   `inactivityFpsLimit` is `afk`. That time starts at 0, so until the first
-  input the game counts the player idle since its start.
+  input the game counts the player idle since its start. Blockpilot's own
+  key and mouse input goes through those handlers, so it counts.
 - A mixin in the 26.1 tree, built for 1.21.11 and 26.x, already answers
   `NONE` for the `afk` reasons while a recording runs.
 - `AgentPresence` counts an agent present while a session is connected and
@@ -82,3 +83,6 @@ when there are some.
   focused then; closing the connection brings the limit back after a minute.
 - [Another mod also hooks `getThrottleReason`.] → The mixin changes the
   return value only for the `afk` reasons, as it already does for recordings.
+- [The suite can't see the lift: its key and mouse input resets the game's
+  timer, and a minute's wait in every run costs too much.] → One run on
+  26.3-fabric waits past the minute, with and without the lift.

@@ -1639,8 +1639,7 @@ def main():
         ("an unknown game rule fails before a world is made",
          f"?create world {world}-rule rule:noSuchRule=true; status; worlds",
          [r"^err syntax unknown game rule noSuchRule$", r"^ok pos ", f"!{world}-rule"], True),
-        # No key or mouse input yet, so from 1.21.11 the game counts the player idle since its start; an agent drives
-        # it, so no idle cap.
+        # With the window shown, the game puts no cap of its own on.
         ("status", "wait 1s; status", [r"ok pos -?\d", r"overworld", r"!fps_cap"]),
         ("help", "help; help goto; help errors; help server; help wait; help sound; help record; help create; "
                  "help quit; help client; help mods",
