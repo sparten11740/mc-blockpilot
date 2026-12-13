@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.0 (unreleased)
+
+- **No idle frame rate while an agent drives the game:** from 1.21.11, the game's cap for a player without keyboard or
+  mouse input, 30 fps after a minute and 10 after ten minutes, no longer applies while an agent is present (a session
+  connected, or one closed less than a minute ago) or a `perf` capture runs, as it already didn't during a recording.
+  Commands such as `camera`, `wait` and `server` aren't input to the game, so a scripted run was capped as if nobody
+  were there. A minimized window is still capped.
+- **The game's own frame-rate cap in `status` and `perf`:** from 1.21.11, `status` names a cap the game puts on by
+  itself, as `fps_cap=10(minimized)` or `fps_cap=60(menu)`, and a `perf` capture counts the frames drawn under one by
+  reason (`client.capped`), which the `perf stop` line names, so a measurement skewed by the cap says so.
+
 ## 1.8.0 (2026-12-10)
 
 - **Hidden widgets in `screen`:** a widget the screen hides, the recipe book included, is marked `hidden`

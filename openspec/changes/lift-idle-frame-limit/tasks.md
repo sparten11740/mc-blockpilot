@@ -12,7 +12,7 @@
 
 ## 3. Docs
 
-- [ ] 3.1 Describe the lift, `fps_cap` and `capped` in `docs/commands.md`, the help, README and a "1.9.0 (unreleased)" section of `CHANGELOG.md`; regenerate the grammar files if the help changed them
+- [x] 3.1 Describe the lift, `fps_cap` and `capped` in `docs/commands.md`, the help, README and a "1.9.0 (unreleased)" section of `CHANGELOG.md`; regenerate the grammar files if the help changed them
 
 ## 4. Integration checks
 

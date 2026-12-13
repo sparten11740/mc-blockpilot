@@ -61,8 +61,9 @@ going off:
 
 ![Eight frames of a TNT blast in a grid, each labelled with its frame number and game tick](docs/images/03-a-contact-sheet-of-a-blast.png)
 
-The window can stay in the background. Real keyboard or mouse input stops what the agent is doing, and F8 turns agent
-control off. MCP over HTTP, the raw line protocol and the launcher's options: [docs/connecting.md](docs/connecting.md).
+The window can stay in the background, and from 1.21.11 the game doesn't drop to its idle frame rate while an agent
+drives it. Real keyboard or mouse input stops what the agent is doing, and F8 turns agent control off. MCP over HTTP,
+the raw line protocol and the launcher's options: [docs/connecting.md](docs/connecting.md).
 
 ## Commands
 
