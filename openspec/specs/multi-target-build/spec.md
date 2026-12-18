@@ -10,16 +10,14 @@ and new targets can be added without forking the code.
 
 ### Requirement: One jar per target from one source tree
 The build SHALL produce one mod jar for each configured `<minecraft>-<loader>`
-target from a single shared source tree. The targets are `1.20.1-fabric`,
-`1.20.1-forge`, `1.21-neoforge`, `1.21-fabric`, `1.21.1-neoforge`,
-`1.21.1-fabric`, `1.21.11-neoforge`, `1.21.11-fabric`, `26.1-neoforge`,
-`26.1-fabric`, `26.1-vanilla`, `26.2-neoforge`, `26.2-fabric`, `26.2-vanilla`,
-`26.3-neoforge`, `26.3-fabric`, `26.3-vanilla` and `26.4-fabric`. The
+target from a single shared source tree. The targets are 1.20.1 on Fabric and
+Forge; 1.21, 1.21.1 and 1.21.11 on NeoForge and Fabric; 26.1, 26.2, 26.3 and
+26.4 on NeoForge, Fabric and vanilla; and 26.4.1 on Fabric and vanilla. The
 `-vanilla` targets run without a mod loader.
 
 #### Scenario: Full build produces every target
 - **WHEN** a developer runs the root build task
-- **THEN** a jar is produced for each of the eighteen targets
+- **THEN** a jar is produced for each of the twenty-two targets
 - **AND** each jar's file name includes the mod version, the Minecraft version
   and the loader (e.g. `blockpilot-0.1.0+26.1.2-fabric.jar`,
   `blockpilot-0.1.0+26.3-vanilla.jar`)
@@ -64,9 +62,18 @@ target from a single shared source tree. The targets are `1.20.1-fabric`,
   the `26.3-fabric` jar in a Fabric 26.3 client
 - **THEN** the mod loads and opens its agent endpoint
 
+#### Scenario: 26.4 jar on 26.4
+- **WHEN** the `26.4-neoforge` jar is installed in a NeoForge 26.4 client, or
+  the `26.4-fabric` jar in a Fabric 26.4 client with Fabric API
+- **THEN** the mod loads and opens its agent endpoint
+
 #### Scenario: 26.4 jar on a 26.4 pre-release
 - **WHEN** the `26.4-fabric` jar is installed in a Fabric 26.4-pre-3 client
-  with Fabric API
+- **THEN** the loader refuses to load it and reports the version mismatch
+
+#### Scenario: 26.4.1 jar on 26.4.1
+- **WHEN** the `26.4.1-fabric` jar is installed in a Fabric 26.4.1 client with
+  Fabric API
 - **THEN** the mod loads and opens its agent endpoint
 
 ### Requirement: Adding a target needs no source fork
@@ -136,8 +143,8 @@ names, which are the running game's and are documented in `docs/commands.md`.
   fields
 
 #### Scenario: Same reply on 26.4
-- **WHEN** the smoke test runs against the `26.3-fabric` jar and the
-  `26.4-fabric` jar
+- **WHEN** the smoke test runs against a 26.3 jar and a 26.4 or 26.4.1 jar of
+  the same loader
 - **THEN** every step passes on both, and the JSON replies have the same
   fields
 
@@ -171,7 +178,8 @@ client-side for this change. The vanilla jar SHALL carry a Java agent manifest
 instead, with the mod version and the Minecraft version it runs on.
 
 #### Scenario: Version range enforced by loader
-- **WHEN** the 1.21.1 jar is installed on a different Minecraft version
+- **WHEN** the 1.21.1 jar is installed on a different Minecraft version, or the
+  `26.4-fabric` jar on 26.4.1
 - **THEN** the loader refuses to load it and reports the version mismatch
 
 #### Scenario: Forge metadata
@@ -185,8 +193,8 @@ instead, with the mod version and the Minecraft version it runs on.
   version, and the jar has no loader metadata
 
 #### Scenario: A target built against a pre-release
-- **WHEN** the `26.4-fabric` jar, built against 26.4-pre-3, is installed on
-  another 26.4 pre-release or on a 26.4 release
+- **WHEN** a Fabric jar built against a pre-release, such as 26.4-pre-3, is
+  installed on another pre-release of that version or on its release
 - **THEN** the loader accepts its version, and the jar is named after the
   version it was built against (`blockpilot-<version>+26.4-pre-3-fabric.jar`)
 
@@ -199,7 +207,7 @@ assertion.
 #### Scenario: Every target passes
 - **WHEN** a developer runs the script with no arguments and every assertion
   holds
-- **THEN** it reports each of the eighteen targets as passed and exits with 0
+- **THEN** it reports each of the twenty-two targets as passed and exits with 0
 
 #### Scenario: An assertion fails
 - **WHEN** an assertion fails on `26.3-fabric`
@@ -374,9 +382,9 @@ alpha release, which SHALL be a GitHub pre-release with every jar and upload
 nothing to CurseForge.
 
 #### Scenario: A release with a pre-release target
-- **WHEN** `1.6.0` is released while `26.4-fabric` is built against
-  26.4-pre-3
-- **THEN** the GitHub release has the `26.4-pre-3` jar beside the others, and
+- **WHEN** a version is released while one target is built against a
+  pre-release
+- **THEN** the GitHub release has that target's jar beside the others, and
   CurseForge gets every other loader jar but not that one
 
 #### Scenario: An alpha release
@@ -387,5 +395,5 @@ nothing to CurseForge.
 #### Scenario: The release check
 - **WHEN** the test script checks that every loader target has a CurseForge
   row in the release workflow
-- **THEN** it passes with no row for `26.4-fabric`, and fails if a target built
-  against a release has none
+- **THEN** it passes with no row for a target built against a pre-release, and
+  fails if a target built against a release has none

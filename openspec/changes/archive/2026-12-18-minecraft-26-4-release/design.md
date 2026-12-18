@@ -91,6 +91,16 @@ No Baritone build exists for 26.4 or 26.4.1, so the nodes name none.
 New targets are a feature, so the changelog collects them under 1.10.0. The
 API stays 2.2.0.
 
+### D8. NeoForge's sound hook
+
+NeoForge 26.4 moves the body of `SoundEngine.play` into a method of its own,
+`playWithoutEvent`, and leaves `play` firing its event only. So the mixin that
+logs each sound names both methods from 26.4: it lands in `playWithoutEvent`
+on NeoForge and in `play` on Fabric and vanilla, which have no other.
+
+- *Alternative:* a `neoforge` condition. Rejected: loader conditions stay in
+  the platform folder, which `ArchitectureTest` checks.
+
 ## Risks / Trade-offs
 
 - [A later NeoForge 26.4 build changes an event the jar uses] → the game fails
