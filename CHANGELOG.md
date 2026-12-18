@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.1 (2026-12-18)
 
 - **`option guiScale` resizes the GUI on 1.20.1:** the game's own hook is empty there, so the option changed but the
   screen kept its old scale. Blockpilot now resizes it after the change, as the video settings screen does, and again
