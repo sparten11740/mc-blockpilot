@@ -57,7 +57,8 @@ run/blockpilot/blockpilot "quit"
 `--wait-ready` waits for the game to start, and `--wait-world` also for a world when the run joins one on its own
 (`blockpilot.autojoin` in [dev-environment.md](dev-environment.md)). A crash ends the wait with exit code 2 and the
 crash report's path. `quit` returns once the game has exited. The game needs a window: on a Linux runner without a
-display, start it under a virtual one, such as `xvfb-run -a ./gradlew runClient`.
+display, start it under a virtual one, such as `xvfb-run -a ./gradlew runClient`; from 26.4, with software rendering
+only, also give the client the JVM argument `-Drenderpearl.vulkan.allowcpudevice=true`, or it finds no graphics device.
 
 ## A screen and its buttons
 

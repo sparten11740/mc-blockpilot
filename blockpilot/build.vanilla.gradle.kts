@@ -68,7 +68,9 @@ neoForge {
         register("client") {
             client()
             jvmArguments.add(tasks.jar.flatMap { it.archiveFile }.map { "-javaagent:${it.asFile.absolutePath}" })
-            listOf("blockpilot.autojoin", "blockpilot.autocreate", "blockpilot.devcheck").forEach { key ->
+            // renderpearl.vulkan.allowcpudevice lets 26.4 draw with a CPU Vulkan device, as on CI.
+            listOf("blockpilot.autojoin", "blockpilot.autocreate", "blockpilot.devcheck",
+                "renderpearl.vulkan.allowcpudevice").forEach { key ->
                 providers.gradleProperty(key).orNull?.let { systemProperty(key, it) }
             }
         }

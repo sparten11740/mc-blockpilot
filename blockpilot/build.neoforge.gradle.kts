@@ -73,9 +73,10 @@ neoForge {
             // -Pblockpilot.sable.version=<version> stands in for the Sable companion version found.
             // -Pblockpilot.trustUnverified trusts the config's players on servers that don't verify accounts, as the
             // offline dev accounts' servers don't. -Pblockpilot.devcheck=true registers devcheck:ping for
-            // tools/test_targets.py.
+            // tools/test_targets.py. -Prenderpearl.vulkan.allowcpudevice=true lets 26.4 draw with a CPU Vulkan device,
+            // as on CI.
             val forwarded = listOf("blockpilot.autojoin", "blockpilot.autocreate", "blockpilot.sable.version",
-                "blockpilot.trustUnverified", "blockpilot.devcheck")
+                "blockpilot.trustUnverified", "blockpilot.devcheck", "renderpearl.vulkan.allowcpudevice")
             forwarded.forEach { key ->
                 providers.gradleProperty(key).orNull?.let { systemProperty(key, it) }
             }

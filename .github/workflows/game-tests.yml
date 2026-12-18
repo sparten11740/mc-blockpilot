@@ -80,6 +80,10 @@ jobs:
           mkdir -p ~/.gradle
           echo "org.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64" \
             >> ~/.gradle/gradle.properties
+      # From 26.4 the game skips a CPU Vulkan device, Mesa's here, unless told to take one. Fabric Loom tells it under
+      # xvfb; the NeoForge and vanilla runs pass this on to the client.
+      - name: Let the clients draw with Mesa's CPU Vulkan device
+        run: echo "renderpearl.vulkan.allowcpudevice=true" >> ~/.gradle/gradle.properties
       - name: Test ${{ matrix.target }}
         timeout-minutes: 50
         env:
