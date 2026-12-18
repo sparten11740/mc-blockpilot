@@ -351,10 +351,7 @@ public final class ClientOptions {
             new Toggle("ao", Options::ambientOcclusion),
             new Toggle("entityShadows", Options::entityShadows),
             new Whole("biomeBlendRadius", Options::biomeBlendRadius),
-            new Whole("mipmapLevels", Options::mipmapLevels).afterChange(value -> {
-                Minecraft.getInstance().updateMaxMipLevel(value);
-                Minecraft.getInstance().delayTextureReload();
-            }),
+            new Whole("mipmapLevels", Options::mipmapLevels),
             new Decimal("entityDistanceScaling", Options::entityDistanceScaling),
             new Whole("maxFps", Options::framerateLimit),
             new Toggle("enableVsync", Options::enableVsync),
@@ -413,6 +410,7 @@ public final class ClientOptions {
     static void set(Setting setting, String text) throws CommandException {
         Map<String, Original> before = new LinkedHashMap<>();
         SETTINGS.values().forEach(each -> before.put(each.name(), new Original(each.value(), each.snapshot())));
+        List<Object> textures = textureOptions();
         changing = true;
         try {
             setting.set(text);
@@ -424,7 +422,28 @@ public final class ClientOptions {
                 ORIGINALS.putIfAbsent(name, original);
             }
         });
+        reloadTexturesIfChanged(textures);
         tellServer();
+    }
+
+    /** The values the game loads its textures with, which a graphics preset sets too. */
+    private static List<Object> textureOptions() {
+        Options options = Minecraft.getInstance().options;
+        //? if >=1.21.11 {
+        /*return List.of(options.mipmapLevels().get(), options.maxAnisotropyBit().get(),
+            options.textureFiltering().get());
+        *///?} else {
+        return List.of(options.mipmapLevels().get());
+        //?}
+    }
+
+    /** Reloads the textures if their options differ from before, as the video settings screen does when it closes. */
+    private static void reloadTexturesIfChanged(List<Object> before) {
+        if (!before.equals(textureOptions())) {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.updateMaxMipLevel(minecraft.options.mipmapLevels().get());
+            minecraft.delayTextureReload();
+        }
     }
 
     /**
@@ -445,13 +464,20 @@ public final class ClientOptions {
         }
     }
 
-    /** Puts back every option agents changed, in list order, then the unlisted ones; returns the listed names. */
-    public static List<String> restoreAll() {
+    /**
+     * Puts back every option agents changed, in list order, then the unlisted ones; returns the listed names. A closing
+     * game doesn't reload its textures for it.
+     */
+    public static List<String> restoreAll(boolean closing) {
+        List<Object> textures = textureOptions();
         List<String> restored = SETTINGS.keySet().stream().filter(ORIGINALS::containsKey).toList();
         restored.forEach(name -> ORIGINALS.get(name).restore().run());
         UNLISTED.values().forEach(Runnable::run);
         ORIGINALS.clear();
         UNLISTED.clear();
+        if (!closing) {
+            reloadTexturesIfChanged(textures);
+        }
         if (!restored.isEmpty()) {
             tellServer();
         }

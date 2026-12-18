@@ -250,7 +250,7 @@ public final class BlockpilotClient implements ClientPlatform.Hooks, GameBridge 
     public void onClientStopping() {
         Recorder.onClientStopping();
         try {
-            restoreAgentChanges("the game is closing");
+            restoreAgentChanges("the game is closing", true);
         } catch (RuntimeException e) {
             // An option's update hook failing must not break shutdown; nothing writes the changed values anyway.
             Blockpilot.LOGGER.warn("Could not restore the options agents changed", e);
@@ -326,15 +326,19 @@ public final class BlockpilotClient implements ClientPlatform.Hooks, GameBridge 
         }
     }
 
-    /** Config values first: they catch their own failures, which an option's update hook doesn't. */
     static void restoreAgentChanges(String reason) {
+        restoreAgentChanges(reason, false);
+    }
+
+    /** Config values first: they catch their own failures, which an option's update hook doesn't. */
+    static void restoreAgentChanges(String reason, boolean closing) {
         endLoad(reason);
         List<String> values = ConfigCommands.restoreAll();
         if (!values.isEmpty()) {
             Blockpilot.LOGGER.info("Put back the config values agents changed, as {}: {}", reason,
                 String.join(" ", values));
         }
-        List<String> restored = ClientOptions.restoreAll();
+        List<String> restored = ClientOptions.restoreAll(closing);
         if (!restored.isEmpty()) {
             Blockpilot.LOGGER.info("Restored the options agents changed, as {}: {}", reason,
                 String.join(" ", restored));

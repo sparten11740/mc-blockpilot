@@ -5,6 +5,9 @@
 - **`option guiScale` resizes the GUI on 1.20.1:** the game's own hook is empty there, so the option changed but the
   screen kept its old scale. Blockpilot now resizes it after the change, as the video settings screen does, and again
   when the option is put back. From 1.21 the game does it itself.
+- **Textures follow a graphics preset and its reset:** from 1.21.11, a preset set with `option graphicsPreset` changed
+  the mipmap level, anisotropy and texture filtering without reloading the textures, and `option reset` could leave
+  them at an agent's `mipmapLevels` while the option read the player's value. Both now reload the textures, once.
 
 ## 1.10.0 (2026-12-18)
 

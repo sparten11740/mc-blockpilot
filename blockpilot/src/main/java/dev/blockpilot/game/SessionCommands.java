@@ -287,7 +287,7 @@ final class SessionCommands {
         savedAt = -1;
         if (minecraft().level != null) {
             disconnect();
-            BlockpilotClient.restoreAgentChanges("the agent quit the game");
+            BlockpilotClient.restoreAgentChanges("the agent quit the game", true);
         }
         return () -> {
             if (minecraft().level != null) {

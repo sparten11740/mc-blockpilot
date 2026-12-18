@@ -44,7 +44,7 @@ public final class OptionCommands {
         }
         Duration timeout = args.durationOption("timeout");
         if (args.has("op")) {
-            List<String> restored = ClientOptions.restoreAll();
+            List<String> restored = ClientOptions.restoreAll(false);
             String text = "restored " + (restored.isEmpty() ? "nothing" : String.join(" ", restored));
             return new Settle("option", () -> new Fields().put("restored", restored, text), timeout);
         }

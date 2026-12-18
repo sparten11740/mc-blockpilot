@@ -135,19 +135,20 @@ left, starts their logs anew, as their ticks are that world's; until the next wo
 
 Video and sound options an agent changes with `option` (graphics, render distance, particles, `hud`, sound volumes, …)
 apply at once, are never written to `options.txt`, and are put back when the player or the agent leaves the world, when
-the player turns agent control off (F8) and when the game closes; Blockpilot's own world switches (`join`,
-`create world`, snapshots) keep them. The log names what was put back. Names are those of the running version's
-`options.txt`: from 26.1, where Fast, Fancy and Fabulous became presets, `graphicsPreset`, `cutoutLeaves` and
-`improvedTransparency` take the place of `graphicsMode`. A preset sets a dozen other options; `option reset` puts
-those back too. From 1.21.11, `inactivityFpsLimit` is the game's frame-rate limit for an idle player: `afk`, the game's
-default, caps the frame rate at 30 after a minute without keyboard or mouse input and at 10 after ten minutes, and
-`minimized` lowers it only while the window is minimized. `afk` is lifted while an agent is present or a recording or
-`perf` capture runs. Each sound category's volume, from 0 to 1, is
-`soundCategory_<category>` (`soundCategory_master`, `soundCategory_music`, `soundCategory_block`, …;
-`soundCategory_ui` from 26.1). `hud` takes `on` and `off`, as F1 switches, and `clean`, which makes frames clean as
-`screenshot`'s `hud=clean` does until it is set back. While a `screenshot` or `record` shows the HUD its own way,
-`option hud` reads and sets the HUD as that capture will leave it, and what a capture does is never taken for an agent's
-change.
+the player turns agent control off (F8) and when the game closes; Blockpilot's own world switches (`join`, `create
+world`, snapshots) keep them. The log names what was put back. Names are those of the running version's `options.txt`:
+from 1.21.11, where Fast, Fancy and Fabulous became presets, `graphicsPreset`, `cutoutLeaves` and `improvedTransparency`
+take the place of `graphicsMode`. A preset sets a dozen other options; `option reset` puts those back too. A change of
+`mipmapLevels`, or from 1.21.11 a preset that changes the mipmap level, anisotropy or texture filtering, reloads the
+textures: the loading screen shows for a few seconds, which `settled=` and `timeout=` don't count. From 1.21.11,
+`inactivityFpsLimit` is the game's frame-rate limit for an idle player: `afk`, the game's default, caps the frame rate
+at 30 after a minute without keyboard or mouse input and at 10 after ten minutes, and `minimized` lowers it only while
+the window is minimized. `afk` is lifted while an agent is present or a recording or `perf` capture runs. Each sound
+category's volume, from 0 to 1, is `soundCategory_<category>` (`soundCategory_master`, `soundCategory_music`,
+`soundCategory_block`, …; `soundCategory_ui` from 26.1). `hud` takes `on` and `off`, as F1 switches, and `clean`, which
+makes frames clean as `screenshot`'s `hud=clean` does until it is set back. While a `screenshot` or `record` shows the
+HUD its own way, `option hud` reads and sets the HUD as that capture will leave it, and what a capture does is never
+taken for an agent's change.
 
 ## movement
 
