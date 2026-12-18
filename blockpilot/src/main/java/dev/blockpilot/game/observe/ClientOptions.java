@@ -31,9 +31,9 @@ import net.minecraft.client.ParticleStatus;
 /**
  * The client options agents may change, by their {@code options.txt} names, and the originals of the ones they
  * changed. Values go through {@link OptionInstance#set}, so vanilla's update hooks run, plus what the video settings
- * screen does after some changes (rebuilding the chunks for graphics, reloading textures for mipmaps); nothing saves
- * {@code options.txt}. An option can change others (a graphics preset sets a dozen, and changing one of those makes the
- * preset custom); those count as changed by the agent too. Client thread only.
+ * screen does after some changes (such as rebuilding the chunks for graphics); nothing saves {@code options.txt}. An
+ * option can change others (a graphics preset sets a dozen, and changing one of those makes the preset custom); those
+ * count as changed by the agent too. Client thread only.
  */
 public final class ClientOptions {
     /** One option, read and written as text. */
@@ -364,7 +364,12 @@ public final class ClientOptions {
             new Choice<>("prioritizeChunkUpdates", Options::prioritizeChunkUpdates, PrioritizeChunkUpdates.class),
             new Whole("fov", Options::fov),
             new Decimal("gamma", Options::gamma),
+            //? if <1.21 {
+            /*// The option's own hook is empty here; the video settings screen resizes after it.
+            new Whole("guiScale", Options::guiScale).afterChange(value -> Minecraft.getInstance().resizeDisplay()),
+            *///?} else {
             new Whole("guiScale", Options::guiScale),
+            //?}
             new Toggle("bobView", Options::bobView),
             // The option itself, not the stand-in clean frames hand the game.
             new Decimal("fovEffectScale", options -> ((OptionsAccessor) options).blockpilot$fovEffectScale()),

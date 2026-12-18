@@ -267,6 +267,25 @@ def check_buttons_in_screen(game_dir):
     return None if changed else f"the screen didn't change: {output.strip()}"
 
 
+def check_gui_scale(game_dir):
+    """`option guiScale` lays out an open screen anew, as does `option reset`: a button centred in the window is further
+    right, in GUI units, at scale 1 than at a larger scale."""
+    output, button = pause_menu(game_dir)
+    scale = re.search(r"\bscale(\d+)(\.0)?\b", output)
+    if not scale or int(scale.group(1)) < 2:
+        run(game_dir, "close")
+        if not scale:
+            return f"no scale: {output.strip()[:400]}"
+        raise Skipped("the GUI scale is 1 already")
+    _, output = run(game_dir, "option guiScale 1; screen full; option reset; screen full; close")
+    before = int(button.group(2))
+    lefts = [int(left) for left in re.findall(r':button "Advancements"[^\n]*@(\d+),\d+,\d+,\d+', output)]
+    if len(lefts) == 2 and lefts[0] > before == lefts[1]:
+        return None
+    run(game_dir, "option reset")
+    return f"the button's x was {before}, then at scale 1 and after the reset {lefts}: {output.strip()[:400]}"
+
+
 def check_hidden_widget_in_json(game_dir):
     """In JSON, `screen` gives the book's hidden back button "visible": false, and its Done button no such field."""
     code, output = run(game_dir, f"{BOOK}; screen; close", as_json=True)
@@ -1885,6 +1904,7 @@ def main():
         ("messages holds each chat window line once", lambda: check_chat_window_lines(args.game_dir)),
         ("a capture name may hold a plus", lambda: check_capture_names(args.game_dir)),
         ("mouse left in a screen presses a button", lambda: check_buttons_in_screen(args.game_dir)),
+        ("option guiScale resizes the open screen", lambda: check_gui_scale(args.game_dir)),
         ("screen gives a hidden widget visible false in JSON", lambda: check_hidden_widget_in_json(args.game_dir)),
         ("a click on a creative tab opens it", lambda: check_creative_tabs(args.game_dir)),
         ("the cursor stays when a screen opens another", lambda: check_cursor_stays_across_screens(args.game_dir)),

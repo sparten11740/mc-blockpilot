@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **`option guiScale` resizes the GUI on 1.20.1:** the game's own hook is empty there, so the option changed but the
+  screen kept its old scale. Blockpilot now resizes it after the change, as the video settings screen does, and again
+  when the option is put back. From 1.21 the game does it itself.
+
 ## 1.10.0 (2026-12-18)
 
 - **Minecraft 26.4 and 26.4.1:** jars for 26.4 on NeoForge (built against its beta), Fabric and plain Minecraft, and for
