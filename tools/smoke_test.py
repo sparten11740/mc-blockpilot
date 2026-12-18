@@ -280,6 +280,32 @@ def check_hidden_widget_in_json(game_dir):
     return None if back and "Done" in shown else f"hidden {hidden}, shown {shown}"
 
 
+def check_creative_tabs(game_dir):
+    """The creative inventory's tabs, each where the game draws it: a click at the centre of one opens that one."""
+    _, output = run(game_dir, "key press key.inventory; wait 3t; screen")
+    try:
+        return creative_tabs_problem(game_dir, output)
+    finally:
+        run(game_dir, "close")
+
+
+def creative_tabs_problem(game_dir, output):
+    tabs = re.findall(r'\b(t\d+):tab "([^"]+)" @(-?\d+),(-?\d+),(\d+),(\d+)( selected)?', output)
+    if [tab[0] for tab in tabs] != [f"t{index}" for index in range(len(tabs))] or len(tabs) < 2:
+        return f"no tabs numbered from t0: {output.strip()[:400]}"
+    open_tabs = [tab for tab in tabs if tab[6]]
+    closed = [tab for tab in tabs if not tab[6]]
+    if len(open_tabs) != 1:
+        return f"{len(open_tabs)} tabs are selected: {output.strip()[:400]}"
+    # One of the top row and one of the bottom, which the game may draw apart, then the one that was open.
+    for number, name, x, y, width, height, _ in (closed[0], closed[-1], open_tabs[0]):
+        _, output = run(game_dir, f"click {int(x) + int(width) // 2},{int(y) + int(height) // 2}; wait 3t; screen")
+        opened = re.findall(r'\b(t\d+):tab "[^"]+" @\S+ selected', output)
+        if opened != [number]:
+            return f'a click on {number} "{name}" opened {opened}: {output.strip()[:400]}'
+    return None
+
+
 def check_cursor_stays_across_screens(game_dir):
     """A click that opens another screen leaves the cursor where the agent put it, which 26.3 would forget."""
     _, output = run(game_dir, f"cursor {advancements_button(game_dir)}; wait 2t; screen; mouse click left; wait 5t; "
@@ -1860,6 +1886,7 @@ def main():
         ("a capture name may hold a plus", lambda: check_capture_names(args.game_dir)),
         ("mouse left in a screen presses a button", lambda: check_buttons_in_screen(args.game_dir)),
         ("screen gives a hidden widget visible false in JSON", lambda: check_hidden_widget_in_json(args.game_dir)),
+        ("a click on a creative tab opens it", lambda: check_creative_tabs(args.game_dir)),
         ("the cursor stays when a screen opens another", lambda: check_cursor_stays_across_screens(args.game_dir)),
         ("mouse on slots: right and shift clicks", lambda: check_mouse_on_slots(args.game_dir)),
         ("mouse move turns the camera", lambda: check_camera_turns(args.game_dir)),

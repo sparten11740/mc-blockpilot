@@ -26,7 +26,7 @@ check that the client closes, as on 26.x Baritone keeps it from closing by itsel
 Ends with a table of the targets and exits non-zero if any assertion failed, naming the target and the assertion. A
 failure doesn't stop the targets after it. Logs, shapes and results are in build/test-targets/<target>/.
 
-A full run takes about 25 minutes. Leave the game windows alone meanwhile: real input takes control back from the test.
+A full run takes about 30 minutes. Leave the game windows alone meanwhile: real input takes control back from the test.
 Only the client this script started is ever stopped, though a client still loading has no endpoint to be seen by, so
 don't start one by hand meanwhile. It runs on macOS and Linux.
 """
