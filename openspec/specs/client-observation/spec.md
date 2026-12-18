@@ -270,10 +270,10 @@ effects as a capture set them.
 - **THEN** the HUD shows and `option fovEffectScale` reads as it did before
   the recording
 
-### Requirement: Graphics options from 26.1
-From 26.1 on, where Fast, Fancy and Fabulous became presets, `graphicsPreset`,
-`cutoutLeaves` and `improvedTransparency` SHALL take the place of
-`graphicsMode`.
+### Requirement: Graphics options from 1.21.11
+From 1.21.11 on, where Fast, Fancy and Fabulous became presets,
+`graphicsPreset`, `cutoutLeaves` and `improvedTransparency` SHALL take the
+place of `graphicsMode`.
 
 #### Scenario: Graphics on 26.1
 - **WHEN** an agent runs `option graphicsMode fast` on 26.1
