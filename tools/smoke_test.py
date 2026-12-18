@@ -290,9 +290,10 @@ def check_gui_scale(game_dir):
             f"{output.strip()[:400]}")
 
 
-def check_texture_reload(game_dir, version):
-    """The textures reload when an option changes their mipmap level and when option reset puts it back, also where the
-    graphics preset, restored first, has set the level already; from 1.21.11 they reload for a preset too."""
+def check_texture_reload(game_dir, version, world):
+    """The textures reload when an option changes their mipmap level and when option reset puts it back, also where a
+    graphics preset other than custom, restored first, has set the level already; from 1.21.11 they reload for a preset
+    too. A world joined right after such a change and leave loads once the textures have."""
     levels = option_reads(run(game_dir, "option mipmapLevels")[1], "mipmapLevels")
     changes = [f"option mipmapLevels {1 if levels == ['0'] else 0}"]
     if version >= (1, 21, 11):
@@ -305,7 +306,8 @@ def check_texture_reload(game_dir, version):
             if reloads != 1:
                 run(game_dir, "option reset")
                 return f"{reloads} reloads for {script} (after {change}): {output.strip()[:600]}"
-    return None
+    _, output = run(game_dir, f"{changes[0]}; leave; join world {world}")
+    return None if f"ok joined {world}" in output else f"not joined after a reload: {output.strip()[:600]}"
 
 
 def check_hidden_widget_in_json(game_dir):
@@ -1927,7 +1929,7 @@ def main():
         ("a capture name may hold a plus", lambda: check_capture_names(args.game_dir)),
         ("mouse left in a screen presses a button", lambda: check_buttons_in_screen(args.game_dir)),
         ("option guiScale resizes the open screen", lambda: check_gui_scale(args.game_dir)),
-        ("textures reload for options that change them", lambda: check_texture_reload(args.game_dir, version)),
+        ("textures reload for options that change them", lambda: check_texture_reload(args.game_dir, version, world)),
         ("screen gives a hidden widget visible false in JSON", lambda: check_hidden_widget_in_json(args.game_dir)),
         ("a click on a creative tab opens it", lambda: check_creative_tabs(args.game_dir)),
         ("the cursor stays when a screen opens another", lambda: check_cursor_stays_across_screens(args.game_dir)),

@@ -10,6 +10,9 @@
   them at an agent's `mipmapLevels` while the option read the player's value. Both now reload the textures, once.
 - **`option reset` keeps a GUI scale too large for the window:** a `guiScale` of 4 in `options.txt` came back as 2 in a
   window that fits no more, which the game then saved with the player's next change of settings. It comes back as 4.
+- **No world load while the textures reload:** a script that left a world with changed `mipmapLevels` and joined or
+  created another, as `leave; join world <name>` does, started the load during the textures' reload, where 1.21 and
+  1.21.1 can wait forever. A script's next action now waits for the reload.
 
 ## 1.10.0 (2026-12-18)
 

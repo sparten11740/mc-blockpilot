@@ -188,6 +188,10 @@ final class ScriptJob implements CommandContext {
             }
             Statement statement = line.statement();
             Placement placement = placement(statement);
+            if (placement.action() && affinity == Affinity.CLIENT && !engine.game().ready()) {
+                // The step before may have started a reload of the game's resources.
+                return false;
+            }
             // The gate reads client state, so it is checked on the client thread before anything else runs.
             if (gatedThrough < index) {
                 if (affinity != Affinity.CLIENT) {

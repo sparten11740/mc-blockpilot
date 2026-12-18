@@ -43,6 +43,7 @@ class EngineTest {
         registry.register(CommandSpec.action("walk", (context, args) -> new Steps(args.integer("ticks", 3),
             args.word("name"))).arg("name", ArgType.WORD).optionalArg("ticks", ArgType.INT));
         registry.register(CommandSpec.query("world", (context, args) -> Result.ok()).needsWorld());
+        registry.register(CommandSpec.action("build", (context, args) -> new Steps(1, "build")).needsWorld());
         registry.register(CommandSpec.query("typo", (context, args) -> {
             throw new CommandException("syntax", "unknown block stoen");
         }));
@@ -67,6 +68,11 @@ class EngineTest {
         }));
         registry.register(CommandSpec.action("roll", (context, args) -> new Steps(args.integer("ticks", 3),
             args.word("name"))).onServer().arg("name", ArgType.WORD).optionalArg("ticks", ArgType.INT));
+        // Starts a load of the game's resources and answers at once, as an option that reloads the textures does.
+        registry.register(CommandSpec.action("reload", (context, args) -> () -> {
+            game.ready = false;
+            return Result.ok();
+        }));
         registry.register(CommandSpec.action("quit", (context, args) -> new Steps(1, "quit")));
         // Holds the client thread while the game ticks inside it, as creating a world does, then waits to join.
         registry.register(CommandSpec.action("create", (context, args) -> {
@@ -766,6 +772,27 @@ class EngineTest {
         game.ready = true;
         tick(1);
         assertEquals("ok", text(walk));
+    }
+
+    @Test
+    void actionsWaitForALoadThatAnEarlierStepOfTheirScriptStarted() {
+        CompletableFuture<Reply> script = engine.submit(engine.openSession(), null, "reload; counter; walk a 1");
+        tick(3);
+        assertFalse(script.isDone());
+        assertEquals(List.of(), log);
+        game.ready = true;
+        tick(1);
+        assertEquals("ok\nok value=0\nok", text(script));
+    }
+
+    @Test
+    void anActionThatWaitedForALoadIsGatedAsItStarts() {
+        CompletableFuture<Reply> script = engine.submit(engine.openSession(), null, "reload; build");
+        tick(1);
+        game.worldGate = "not_in_world";
+        game.ready = true;
+        tick(1);
+        assertEquals("ok\nerr not_in_world", text(script));
     }
 
     @Test
