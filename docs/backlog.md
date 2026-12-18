@@ -32,5 +32,10 @@ Features and fixes that are wanted but not built, the next one first. An item ge
   steps need sounds that play, so muting the master volume alone fails them.
 - **"Saving world" with `hud=off`:** the game draws its autosave text even with the HUD hidden, so it can show up in a
   recording.
+- **Range of an option beyond its limit:** with a `guiScale` in `options.txt` too large for the window, `option
+  guiScale` names a range up to that value (`takes 0..9`) and then refuses most of it.
+- **World switch from a world with its own resource pack:** on 1.21 and 1.21.1, `join`, `create world` and the
+  snapshots leave such a world and load the next one in one action, during the resource reload that leaving starts,
+  where the game can wait forever. The load has to wait for the reload, as a script's next action does.
 - **`wait` options in the grammar:** the core grammar lets an option of `wait` repeat, which the parser refuses. State
   "each once" the next time the core grammar changes.
