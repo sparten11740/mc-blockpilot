@@ -15,6 +15,10 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
+//? if >=26.4 {
+/*import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.neoforge.client.gui.CreativeModeTabPageManager;
+*///?}
 import net.neoforged.neoforge.gametest.GameTestHooks;
 import net.neoforged.neoforgespi.language.IModFileInfo;
 import net.neoforged.neoforgespi.language.IModInfo;
@@ -127,7 +131,16 @@ final class NeoForgeServices implements ClientPlatform.Services {
 
     @Override
     public List<CreativeModeTab> creativeTabsOnPage(CreativeModeInventoryScreen screen) {
+        //? if >=26.4 {
+        /*// The screen's pages are in a private field that NeoForge adds, with no getter.
+        CreativeModeTabPageManager pages = ObfuscationReflectionHelper.getPrivateValue(
+            CreativeModeInventoryScreen.class, screen, "pages");
+        List<CreativeModeTab> tabs = new ArrayList<>();
+        pages.getCurrentTabs().forEach(tabs::add);
+        return tabs;
+        *///?} else {
         return screen.getCurrentPage().getVisibleTabs();
+        //?}
     }
 
     @Override

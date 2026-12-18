@@ -81,4 +81,6 @@ stonecutter parameters {
     rename("26.3", "com.mojang.blaze3d.systems.GpuDevice;", "com.mojang.renderpearl.api.device.GpuDevice;")
     // 26.4 drops Mth.clamp for Java's own, which shared code can't call while 1.20.1 builds on Java 17.
     rename("26.4", "Mth.clamp(", "Math.clamp(")
+    // NeoForge names its HUD event after the HUD from 26.4.
+    rename("26.4", "RenderGuiEvent", "RenderHudEvent")
 }
