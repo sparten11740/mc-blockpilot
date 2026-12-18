@@ -50,6 +50,7 @@
     "MinecraftServerMixin",
     "MouseHandlerMixin",
     "NewChunkMixin",
+    "OptionInstanceAccessor",
     "OptionsAccessor",
     "PacketDecoderMixin",
     "PacketEncoderMixin",

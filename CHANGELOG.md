@@ -8,6 +8,8 @@
 - **Textures follow a graphics preset and its reset:** from 1.21.11, a preset set with `option graphicsPreset` changed
   the mipmap level, anisotropy and texture filtering without reloading the textures, and `option reset` could leave
   them at an agent's `mipmapLevels` while the option read the player's value. Both now reload the textures, once.
+- **`option reset` keeps a GUI scale too large for the window:** a `guiScale` of 4 in `options.txt` came back as 2 in a
+  window that fits no more, which the game then saved with the player's next change of settings. It comes back as 4.
 
 ## 1.10.0 (2026-12-18)
 

@@ -46,6 +46,7 @@
     "MinecraftServerMixin",
     "MouseHandlerMixin",
     "NativeImageInvoker",
+    "OptionInstanceAccessor",
     "OptionsAccessor",
     "PacketDecoderMixin",
     "PacketEncoderMixin",

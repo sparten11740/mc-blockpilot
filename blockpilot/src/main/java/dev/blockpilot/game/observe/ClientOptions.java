@@ -2,6 +2,7 @@ package dev.blockpilot.game.observe;
 
 import dev.blockpilot.api.CommandException;
 import dev.blockpilot.api.Numbers;
+import dev.blockpilot.mixin.OptionInstanceAccessor;
 import dev.blockpilot.mixin.OptionsAccessor;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -99,7 +100,13 @@ public final class ClientOptions {
         @Override
         public Runnable snapshot() {
             T value = instance().get();
-            return () -> apply(value);
+            return () -> {
+                apply(value);
+                if (!value.equals(instance().get()) && instance().values().validateValue(value).isPresent()) {
+                    // A GUI scale from options.txt may be too large for the window: loading keeps it, set clamps it.
+                    ((OptionInstanceAccessor) (Object) instance()).blockpilot$setValue(value);
+                }
+            };
         }
 
         private void apply(T value) {

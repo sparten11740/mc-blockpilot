@@ -269,7 +269,9 @@ def check_buttons_in_screen(game_dir):
 
 def check_gui_scale(game_dir):
     """`option guiScale` lays out an open screen anew, as does `option reset`: a button centred in the window is further
-    right, in GUI units, at scale 1 than at a larger scale."""
+    right, in GUI units, at scale 1 than at a larger scale. The reset brings back the value too, which tests
+    one too large for the window where the run folder's options.txt has it, as in CI."""
+    _, value = run(game_dir, "option guiScale")
     output, button = pause_menu(game_dir)
     scale = re.search(r"\bscale(\d+)(\.0)?\b", output)
     if not scale or int(scale.group(1)) < 2:
@@ -277,13 +279,15 @@ def check_gui_scale(game_dir):
         if not scale:
             return f"no scale: {output.strip()[:400]}"
         raise Skipped("the GUI scale is 1 already")
-    _, output = run(game_dir, "option guiScale 1; screen full; option reset; screen full; close")
+    _, output = run(game_dir, "option guiScale 1; screen full; option reset; screen full; option guiScale; close")
     before = int(button.group(2))
+    values = option_reads(value, "guiScale") + option_reads(output, "guiScale")
     lefts = [int(left) for left in re.findall(r':button "Advancements"[^\n]*@(\d+),\d+,\d+,\d+', output)]
-    if len(lefts) == 2 and lefts[0] > before == lefts[1]:
+    if len(lefts) == 2 and lefts[0] > before == lefts[1] and len(values) == 2 and values[0] == values[1]:
         return None
     run(game_dir, "option reset")
-    return f"the button's x was {before}, then at scale 1 and after the reset {lefts}: {output.strip()[:400]}"
+    return (f"the button's x was {before}, then at scale 1 and after the reset {lefts}; the option read {values}: "
+            f"{output.strip()[:400]}")
 
 
 def check_texture_reload(game_dir, version):
