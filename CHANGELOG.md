@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.10.0 (unreleased)
+## 1.10.0 (2026-12-18)
 
 - **Minecraft 26.4 and 26.4.1:** jars for 26.4 on NeoForge (built against its beta), Fabric and plain Minecraft, and for
   26.4.1 on Fabric and plain Minecraft. Every command answers as on 26.3. The Fabric jar for 26.4 is built against the
