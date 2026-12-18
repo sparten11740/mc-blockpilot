@@ -7,8 +7,8 @@ the port (25599, or the next free one when several instances run) and the token 
 
 ## Without a mod loader
 
-On plain Minecraft 26.1.2, 26.2 or 26.3, that version's vanilla jar (`blockpilot-<version>+26.3-vanilla.jar` for 26.3)
-runs as a Java agent instead:
+On plain Minecraft 26.1.2, 26.2, 26.3, 26.4 or 26.4.1, that version's vanilla jar
+(`blockpilot-<version>+26.4.1-vanilla.jar` for 26.4.1) runs as a Java agent instead:
 
 1. Keep the jar in a folder whose path has no spaces, such as `/Users/<you>/blockpilot` on macOS (where the game folder
    has one) or `C:\blockpilot` on Windows.
@@ -19,7 +19,7 @@ runs as a Java agent instead:
 
 In the CurseForge app, create a vanilla instance of that version and add the same argument to its Java arguments. It
 starts the game in the instance's folder, so a path relative to that works too and avoids spaces in the instance's name:
-with the jar in the instance's `mods` folder, `-javaagent:mods/<jar>`. On 26.2 and 26.3 this hasn't been tried yet, and
+with the jar in the instance's `mods` folder, `-javaagent:mods/<jar>`. From 26.2 on this hasn't been tried yet, and
 depends on the app offering those versions.
 
 On any other version the agent logs the one it supports, and the game starts without it. Use it on plain

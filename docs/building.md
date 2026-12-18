@@ -38,12 +38,12 @@ ids. `src/26.1/` serves 1.21.11 and later, through `//? if >=26.1` blocks where 
 most of what came after 1.21.1, so a condition between the two names 1.21.11. Its access widener is written in 26.x's
 own names, and the Fabric build gives 1.21.11's copy the header of the names Loom maps the game to. These trees and
 `src/vanilla/` go through Stonecutter too, so the same comments and rules work in them, but they aren't on every node,
-so switching the active node leaves them as checked in, for their oldest version. So a 26.2 to 26.4 node doesn't compile
+so switching the active node leaves them as checked in, for their oldest version. So a node from 26.2 on doesn't compile
 as the active node, in an IDE too: build it by its Gradle path, with another node active.
 
 To add a target: add it with `target(...)` in `settings.gradle.kts`, create
 `blockpilot/versions/<minecraft>-{neoforge,forge,fabric,vanilla}/gradle.properties`, with `version_sources` naming the
-tree it builds from, and add rename rules and `//? if` blocks for what changed, as was done for 26.2 and 26.3. A
+tree it builds from, and add rename rules and `//? if` blocks for what changed, as was done for 26.2 to 26.4. A
 difference goes in the class that already holds its kind where there is one: `ClientScreens` for the open screen,
 `WindowSystem` for GLFW or SDL, `Gpu` for the GPU API. Copy a tree only when a range of versions has diverged too far
 for that, as 26.1 did from 1.21.1. A rename rule's new text must not already appear in the shared sources: switching
@@ -52,10 +52,11 @@ rule has a use, while the checked-in node is the active one. Set `sable_companio
 publishes its companion API for. In `.github/workflows/release.yml`, add a row for each loader jar to upload, or that
 jar never reaches CurseForge; `tools/test_targets.py` refuses to start without it.
 
-A target can build against a pre-release, as `26.4-fabric` does. It is declared as the release (`target("26.4",
-"fabric")`), so `//? if >=26.4` holds on it, while its `minecraft_version` names the pre-release (`26.4-pre-3`), as do
-its jar and dev client. CurseForge has no such game version, so it has no row in the release workflow and its jar ships
-on GitHub only; `tools/test_targets.py` doesn't ask for one. At the release, only its properties change.
+A target can build against a pre-release, as `26.4-fabric` did until 26.4 was out. It is declared as the release
+(`target("26.4", "fabric")`), so `//? if >=26.4` holds on it, while its `minecraft_version` names the pre-release
+(`26.4-pre-3`), as do its jar and dev client, and its `minecraft_version_range` takes every pre-release and the release
+(`~26.4-`). CurseForge has no such game version, so it has no row in the release workflow and its jar ships on GitHub
+only; `tools/test_targets.py` doesn't ask for one. At the release, its properties change and it gets its row.
 
 Code every target compiles, and the API jar, keeps to Java 17's language and library, as 1.20.1 is played on Java 17:
 no `switch` patterns, no `List.getFirst()`. The 1.20.1 nodes compile it with Java 17, so such code fails their build;
@@ -78,7 +79,7 @@ smoke` or `--suite security` runs only one of the two (the default is `all`). It
 exits non-zero if any assertion failed, naming the target and the assertion; a failure doesn't stop the targets after
 it. JSON shapes must match those of the other targets of the loader, where the vanilla targets count as Fabric and the
 Forge target as NeoForge, as saved in `build/test-targets/<target>/` along with the logs and each target's
-`results.json`. All the targets take about 25 minutes. Leave the game windows alone meanwhile: real input takes control
+`results.json`. All the targets take about 30 minutes. Leave the game windows alone meanwhile: real input takes control
 back from the test. Ctrl-C closes the client under way, and a target whose client is already running fails rather than
 start a second one. It runs on macOS and Linux; on Windows it can't yet stop a client, so it refuses to start.
 
@@ -120,7 +121,7 @@ Mac's OpenGL 4.1. Otherwise Windows and Linux are left to what players report, u
 
 Set `mod_version` in `blockpilot/gradle.properties`, add a `## <version> (<date>)` section to `CHANGELOG.md`, commit,
 and push a tag `v<version>`. The `release` workflow checks that the tag matches `mod_version`, builds and tests every
-target, and uploads the fourteen loader jars to CurseForge with
+target, and uploads the seventeen loader jars to CurseForge with
 [mod-publish-actions](https://github.com/sparten11740/mod-publish-actions); CurseForge has no loader for the vanilla
 agent. Once the uploads have gone through, it creates the GitHub release with the mod jars and the API jar. A version
 ending in `-alpha…` is a GitHub pre-release only, with no CurseForge uploads; one ending in `-beta…` goes to

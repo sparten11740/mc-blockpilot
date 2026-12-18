@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0 (unreleased)
+
+- **Minecraft 26.4 and 26.4.1:** jars for 26.4 on NeoForge (built against its beta), Fabric and plain Minecraft, and for
+  26.4.1 on Fabric and plain Minecraft. Every command answers as on 26.3. The Fabric jar for 26.4 is built against the
+  release and runs on 26.4 only; the one built against 26.4-pre-3 is gone. NeoForge has no build for 26.4.1 yet.
+
 ## 1.9.0 (2026-12-13)
 
 - **No idle frame rate while an agent drives the game:** from 1.21.11, the game's cap for a player without keyboard or
