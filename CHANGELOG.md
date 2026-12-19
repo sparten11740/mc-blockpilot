@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.11.0 (2026-12-19)
 
 - **Scripts from a file or standard input:** the launcher reads its script from a UTF-8 file with `--script-file <path>`
   or from standard input with `-`, up to the 1 MiB the game reads. As an argument, a long script hits Windows' limit on
