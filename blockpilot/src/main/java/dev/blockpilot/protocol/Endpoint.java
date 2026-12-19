@@ -4,6 +4,7 @@ import dev.blockpilot.api.BlockpilotApi;
 import dev.blockpilot.api.Event;
 import dev.blockpilot.api.Fields;
 import dev.blockpilot.api.Result;
+import dev.blockpilot.wire.LineProtocol;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -34,7 +35,6 @@ import org.slf4j.LoggerFactory;
  */
 public final class Endpoint {
     private static final Logger LOGGER = LoggerFactory.getLogger("Blockpilot");
-    private static final int MAX_LINE = 1024 * 1024;
     private static final List<String> HTTP_METHODS = List.of("GET ", "POST", "PUT ", "DELE", "OPTI", "HEAD", "PATC");
 
     /** Identifies the build in the line protocol's {@code auth} reply. */
@@ -125,7 +125,7 @@ public final class Endpoint {
             if (HTTP_METHODS.contains(start)) {
                 context.pipeline().addLast(new HttpCodec.Decoder(), new HttpConnection());
             } else {
-                context.pipeline().addLast(new LineBasedFrameDecoder(MAX_LINE),
+                context.pipeline().addLast(new LineBasedFrameDecoder(LineProtocol.MAX_LINE),
                     new StringDecoder(StandardCharsets.UTF_8), new LineConnection());
             }
             context.pipeline().remove(this);

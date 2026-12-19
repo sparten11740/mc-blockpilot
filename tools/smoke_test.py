@@ -32,6 +32,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import zlib
@@ -308,6 +309,24 @@ def check_texture_reload(game_dir, version, world):
                 return f"{reloads} reloads for {script} (after {change}): {output.strip()[:600]}"
     _, output = run(game_dir, f"{changes[0]}; leave; join world {world}")
     return None if f"ok joined {world}" in output else f"not joined after a reload: {output.strip()[:600]}"
+
+
+def check_long_script(game_dir):
+    """The launcher reads a script longer than Windows' command line from standard input and from a file, where line
+    breaks end steps."""
+    steps = 4000
+    script = "log mark\r\n" * steps
+    command = launcher(game_dir) + ["--game-dir", game_dir, "--timeout", "60"]
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "script.txt")
+        with open(path, "wb") as file:
+            file.write(script.encode())
+        for source, given in (["-"], script.encode()), (["--script-file", path], None):
+            done = subprocess.run(command + source, input=given, capture_output=True, timeout=90)
+            answered = len(re.findall(rb"^ok mark=", done.stdout, re.MULTILINE))
+            if done.returncode != 0 or answered != steps:
+                return f"{source[0]}: exit {done.returncode}, {answered} of {steps} answers: {done.stderr[:400]!r}"
+    return None
 
 
 def check_hidden_widget_in_json(game_dir):
@@ -1926,6 +1945,7 @@ def main():
         ("client and mods say what this client is", lambda: check_client_identity(args.game_dir)),
         ("a world creation cut short is replaced or deleted", lambda: check_cut_short_worlds(args.game_dir, world)),
         ("messages holds each chat window line once", lambda: check_chat_window_lines(args.game_dir)),
+        ("a long script comes from standard input or a file", lambda: check_long_script(args.game_dir)),
         ("a capture name may hold a plus", lambda: check_capture_names(args.game_dir)),
         ("mouse left in a screen presses a button", lambda: check_buttons_in_screen(args.game_dir)),
         ("option guiScale resizes the open screen", lambda: check_gui_scale(args.game_dir)),

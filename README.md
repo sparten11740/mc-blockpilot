@@ -56,6 +56,8 @@ ok
 ! got oak_log x3
 ```
 
+A long script can come from a file (`--script-file <path>`) or standard input (`-`).
+
 Agents see what happens through replies, logs and screenshots, like this `screenshot burst=8 every=7t sheet` of TNT
 going off:
 

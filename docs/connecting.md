@@ -39,6 +39,18 @@ loads, so only the very first start in a directory has to wait for the file befo
 "<game dir>/blockpilot/blockpilot" --json "inv"
 ```
 
+A long script can come from a UTF-8 file with `--script-file <path>`, or from standard input with `-` in place of the
+script. On Windows a command line ends at 8,191 characters through `blockpilot.cmd` and at 32,767 from Git Bash, both
+counting the launcher's own part; a file or standard input may hold up to 1 MiB, the longest script the game reads,
+where a line break counts as two bytes. Each line break ends a step as `;` does, even after a `\`, and blank lines are
+skipped. There are no comments: a `#id` at the very start is a request id, and a `#` line anywhere else is an unknown
+command.
+
+```sh
+"<game dir>/blockpilot/blockpilot" --script-file probe.txt
+generate-probe | "<game dir>/blockpilot/blockpilot" -
+```
+
 `--wait-ready <seconds>` waits for the game to come up, and `--wait-world` also for the player to be in a world. A crash
 report the game writes meanwhile ends the wait at once, with exit code 2 and the report's path. A client that can't open
 its window fails before any mod loads, so nothing reports that and the wait runs to its timeout; on macOS that is a
@@ -46,13 +58,14 @@ client started while the display sleeps ("Failed to locate a primary monitor"), 
 start avoids by waking the display. `--game-dir <dir>` talks to the game in another directory, and `--help` lists the
 options.
 
-Exit codes: 0 every command returned `ok`, 1 one returned `err`, 2 the game could not be reached (or the wait timed out,
-or no reply came within `--timeout`, default 300, which cancels the script; stderr says after how many seconds). When
-the game's client thread finishes no tick for 30 s outside Blockpilot's own commands, for example flooded with chat by a
-command block, every waiting script answers `err stalled` with how long and how many chat lines arrived. When a step
-failed or was skipped, one line on stderr counts them, names the failed steps (from 1) and says whether anything ran,
-e.g. `blockpilot: 1 err (step 3), 2 skip (nothing after the error ran)`. After a `quit` the CLI returns only once the
-game process has exited (within `--timeout`, else exit code 2), so a restart can follow straight away.
+Exit codes: 0 every command returned `ok`, 1 one returned `err`, 2 the script could not be read or the game not reached
+(or the wait timed out, or no reply came within `--timeout`, default 300, which cancels the script; stderr says after
+how many seconds). When the game's client thread finishes no tick for 30 s outside Blockpilot's own commands, for
+example flooded with chat by a command block, every waiting script answers `err stalled` with how long and how many chat
+lines arrived. When a step failed or was skipped, one line on stderr counts them, names the failed steps (from 1) and
+says whether anything ran, e.g. `blockpilot: 1 err (step 3), 2 skip (nothing after the error ran)`. After a `quit` the
+CLI returns only once the game process has exited (within `--timeout`, else exit code 2), so a restart can follow
+straight away.
 
 ## Over MCP
 

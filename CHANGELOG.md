@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Scripts from a file or standard input:** the launcher reads its script from a UTF-8 file with `--script-file <path>`
+  or from standard input with `-`, up to the 1 MiB the game reads. As an argument, a long script hits Windows' limit on
+  a command line, 8,191 characters through `blockpilot.cmd` and 32,767 from Git Bash. Line breaks end steps as `;` does.
+- **A backslash at the end of a line no longer joins the next step:** in a script argument with line breaks, the step
+  after `type C:\mods\` became part of the typed text.
+
 ## 1.10.1 (2026-12-18)
 
 - **`option guiScale` resizes the GUI on 1.20.1:** the game's own hook is empty there, so the option changed but the

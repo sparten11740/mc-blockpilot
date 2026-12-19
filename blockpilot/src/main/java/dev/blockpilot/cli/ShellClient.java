@@ -22,14 +22,17 @@ import java.util.stream.Stream;
 /** One script over the line protocol: connect (waiting if asked), authenticate, send, print, and pick the exit code. */
 final class ShellClient {
     private final Options options;
+    private final String script;
     private final PrintStream out;
     private final PrintStream err;
     private Socket socket;
     private BufferedReader reader;
     private Writer writer;
 
-    ShellClient(Options options, PrintStream out, PrintStream err) {
+    /** The script is one line, as the protocol sends it. */
+    ShellClient(Options options, String script, PrintStream out, PrintStream err) {
         this.options = options;
+        this.script = script;
         this.out = out;
         this.err = err;
     }
@@ -63,7 +66,7 @@ final class ShellClient {
                 send("fmt json");
                 readLine();
             }
-            send(options.script().replace("\n", "; "));
+            send(script);
             try {
                 reply = options.json() ? readLine() : textReply();
             } catch (SocketTimeoutException e) {

@@ -5,9 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.blockpilot.wire.Json;
+import dev.blockpilot.wire.LineProtocol;
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintStream;
@@ -39,6 +42,7 @@ class MainTest {
     private final ByteArrayOutputStream out = new ByteArrayOutputStream();
     private final ByteArrayOutputStream err = new ByteArrayOutputStream();
     private final List<String> received = Collections.synchronizedList(new ArrayList<>());
+    private InputStream stdin = InputStream.nullInputStream();
     private ServerSocket server;
 
     @AfterEach
@@ -54,7 +58,7 @@ class MainTest {
         assertEquals(0, run("status\ninv"));
         assertEquals("ok status overworld\n  pos 1,2,3\nok inv", stdout());
         assertEquals("", stderr());
-        assertEquals(List.of("auth secret", "status; inv"), received);
+        assertEquals(List.of("auth secret", "status ;inv"), received);
     }
 
     @Test
@@ -71,6 +75,85 @@ class MainTest {
         assertEquals(0, run("--json", "inv"));
         assertEquals("{\"results\":[{\"ok\":true,\"n\":2}]}", stdout());
         assertEquals(List.of("auth secret", "fmt json", "inv"), received);
+    }
+
+    @Test
+    void readsTheScriptFromAFileAsOneLine() throws IOException {
+        game(line -> "ok\n.\n");
+        Path script = Files.writeString(gameDir.resolve("probe.txt"), "\uFEFFstatus\r\nsay gr\u00fcn\r\n\r\ninv\n");
+        assertEquals(0, run("--script-file", script.toString()));
+        assertEquals(List.of("auth secret", "status ;say gr\u00fcn ; ;inv ;"), received);
+    }
+
+    @Test
+    void readsAScriptLongerThanAWindowsCommandLineFromStandardInput() throws IOException {
+        game(line -> "ok\n.\n");
+        String script = "status; ".repeat(10_000) + "inv";
+        stdin = new ByteArrayInputStream(script.getBytes(StandardCharsets.UTF_8));
+        assertEquals(0, run("-"));
+        assertEquals(List.of("auth secret", script), received);
+    }
+
+    @Test
+    void aBackslashAtALinesEndDoesNotJoinTheNextStep() throws IOException {
+        game(line -> "ok\n.\n");
+        assertEquals(0, run("type C:\\mods\\\nstatus"));
+        assertEquals(List.of("auth secret", "type C:\\mods\\ ;status"), received);
+    }
+
+    @Test
+    void sendsTheLongestScriptTheGameReads() throws IOException {
+        game(line -> "ok\n.\n");
+        String script = "a".repeat(LineProtocol.MAX_LINE);
+        Path file = Files.writeString(gameDir.resolve("probe.txt"), "\uFEFF" + script);
+        assertEquals(0, run("--script-file", file.toString()));
+        assertEquals(List.of("auth secret", script), received);
+    }
+
+    @Test
+    void refusesAScriptLongerThanTheGameReads() throws IOException {
+        // Two bytes each, so counting characters would let it pass.
+        String script = "\u00fc".repeat(LineProtocol.MAX_LINE / 2 + 1);
+        String refusal = "blockpilot: the script is longer than the 1048576 bytes the game reads, where a line break "
+            + "counts as 2; split it";
+        assertEquals(2, run(script));
+        assertEquals(refusal, stderr());
+        err.reset();
+        stdin = new ByteArrayInputStream(script.getBytes(StandardCharsets.UTF_8));
+        assertEquals(2, run("-"));
+        assertEquals(refusal, stderr());
+        err.reset();
+        // Reading stops inside a character, which must not count as bad UTF-8.
+        stdin = new ByteArrayInputStream(("a" + script + script).getBytes(StandardCharsets.UTF_8));
+        assertEquals(2, run("-"));
+        assertEquals(refusal, stderr());
+    }
+
+    @Test
+    void stopsReadingAnEndlessScript() {
+        stdin = new InputStream() {
+            @Override
+            public int read() {
+                return 'a';
+            }
+        };
+        assertEquals(2, run("-"));
+        assertTrue(stderr().startsWith("blockpilot: the script is longer than "), stderr());
+    }
+
+    @Test
+    void aScriptFileItCantReadFailsBeforeWaitingForTheGame() throws IOException {
+        Path file = gameDir.resolve("probe.txt");
+        assertEquals(2, run("--wait-ready", "60", "--script-file", file.toString()));
+        assertEquals("blockpilot: no script file " + file, stderr());
+        err.reset();
+        // UTF-16, which Windows PowerShell's > writes.
+        Files.write(file, "status".getBytes(StandardCharsets.UTF_16));
+        assertEquals(2, run("--wait-ready", "60", "--script-file", file.toString()));
+        assertEquals("blockpilot: the script in " + file + " isn't UTF-8 text", stderr());
+        err.reset();
+        assertEquals(2, run("--wait-ready", "60", "--script-file", gameDir.toString()));
+        assertTrue(stderr().startsWith("blockpilot: can't read the script from " + gameDir + ": "), stderr());
     }
 
     @Test
@@ -227,7 +310,7 @@ class MainTest {
         withGameDir[0] = "--game-dir";
         withGameDir[1] = gameDir.toString();
         System.arraycopy(args, 0, withGameDir, 2, args.length);
-        return Main.run(withGameDir, new PrintStream(out, true, StandardCharsets.UTF_8),
+        return Main.run(withGameDir, stdin, new PrintStream(out, true, StandardCharsets.UTF_8),
             new PrintStream(err, true, StandardCharsets.UTF_8));
     }
 
