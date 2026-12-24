@@ -11,13 +11,13 @@ and new targets can be added without forking the code.
 ### Requirement: One jar per target from one source tree
 The build SHALL produce one mod jar for each configured `<minecraft>-<loader>`
 target from a single shared source tree. The targets are 1.20.1 on Fabric and
-Forge; 1.21, 1.21.1 and 1.21.11 on NeoForge and Fabric; 26.1, 26.2, 26.3 and
-26.4 on NeoForge, Fabric and vanilla; and 26.4.1 on Fabric and vanilla. The
-`-vanilla` targets run without a mod loader.
+Forge; 1.21, 1.21.1 and 1.21.11 on NeoForge and Fabric; and 26.1, 26.2, 26.3,
+26.4 and 26.4.1 on NeoForge, Fabric and vanilla. The `-vanilla` targets run
+without a mod loader.
 
 #### Scenario: Full build produces every target
 - **WHEN** a developer runs the root build task
-- **THEN** a jar is produced for each of the twenty-two targets
+- **THEN** a jar is produced for each of the twenty-three targets
 - **AND** each jar's file name includes the mod version, the Minecraft version
   and the loader (e.g. `blockpilot-0.1.0+26.1.2-fabric.jar`,
   `blockpilot-0.1.0+26.3-vanilla.jar`)
@@ -72,8 +72,8 @@ Forge; 1.21, 1.21.1 and 1.21.11 on NeoForge and Fabric; 26.1, 26.2, 26.3 and
 - **THEN** the loader refuses to load it and reports the version mismatch
 
 #### Scenario: 26.4.1 jar on 26.4.1
-- **WHEN** the `26.4.1-fabric` jar is installed in a Fabric 26.4.1 client with
-  Fabric API
+- **WHEN** the `26.4.1-neoforge` jar is installed in a NeoForge 26.4.1 client,
+  or the `26.4.1-fabric` jar in a Fabric 26.4.1 client with Fabric API
 - **THEN** the mod loads and opens its agent endpoint
 
 ### Requirement: Adding a target needs no source fork
@@ -207,7 +207,8 @@ assertion.
 #### Scenario: Every target passes
 - **WHEN** a developer runs the script with no arguments and every assertion
   holds
-- **THEN** it reports each of the twenty-two targets as passed and exits with 0
+- **THEN** it reports each of the twenty-three targets as passed and exits
+  with 0
 
 #### Scenario: An assertion fails
 - **WHEN** an assertion fails on `26.3-fabric`
