@@ -5,8 +5,8 @@
 
 A client-side Minecraft mod that lets AI agents and scripts see and play the game through a fast, token-efficient local
 interface: to play, or to play-test a mod while you develop it. For Fabric and Forge on Minecraft 1.20.1, NeoForge and
-Fabric on 1.21, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4, Fabric on 26.4.1, and for plain Minecraft 26.1.2, 26.2,
-26.3, 26.4 and 26.4.1 without a mod loader.
+Fabric on 1.21, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3, 26.4 and 26.4.1, and for plain Minecraft 26.1.2, 26.2, 26.3, 26.4
+and 26.4.1 without a mod loader.
 
 ![A script chops a tree, crafts a crafting table and places it, with the replies below the game](docs/images/01-scripted-play.png)
 
@@ -14,9 +14,10 @@ Fabric on 1.21, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3 and 26.4, Fabric on 26.4.1, 
 
 Put the jar for your loader and Minecraft version from the [releases](../../releases) into the game's `mods` folder
 (Fabric also needs Fabric API) and start the game. Each jar runs on the Minecraft version it names only, so 26.4 and
-26.4.1 have one each. The 26.4 NeoForge jar is built against NeoForge's beta for it. The 1.20.1 Forge jar also runs on
-NeoForge 47.1. Blockpilot runs beside Sodium, and beside Embeddium on 1.20.1 Forge. It listens on `127.0.0.1` only,
-behind a token it creates. For a mod's dev environment, see [docs/dev-environment.md](docs/dev-environment.md).
+26.4.1 have one each. The 26.4 and 26.4.1 NeoForge jars are built against NeoForge's betas for them. The 1.20.1 Forge
+jar also runs on NeoForge 47.1. Blockpilot runs beside Sodium, and beside Embeddium on 1.20.1 Forge. It listens on
+`127.0.0.1` only, behind a token it creates. For a mod's dev environment, see
+[docs/dev-environment.md](docs/dev-environment.md).
 
 Without a mod loader, on Minecraft 26.1.2, 26.2, 26.3, 26.4 or 26.4.1: keep that version's vanilla jar in a folder whose
 path has no spaces, add an installation of that version in the Minecraft Launcher (or, where it offers that version, a

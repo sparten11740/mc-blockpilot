@@ -5,8 +5,7 @@ Features and fixes that are wanted but not built, the next one first. An item ge
 
 ## Next
 
-- **Minecraft 26.4.1 on NeoForge:** once NeoForge publishes a 26.4.1 build, add a `26.4.1-neoforge` target with its
-  CurseForge row. It had betas for 26.4 only when 26.4.1 came out on 2026-12-17.
+Nothing at the moment.
 
 ## Proposed
 
