@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.12.0 (2026-12-25)
 
 - **Minecraft 26.4.1 on NeoForge:** a jar for 26.4.1 on NeoForge, built against NeoForge's beta for it, as the one for
   26.4 is. Every command answers as on 26.4.
