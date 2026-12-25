@@ -3,99 +3,95 @@
 [![release](https://github.com/sparten11740/mc-blockpilot/actions/workflows/release.yml/badge.svg)](https://github.com/sparten11740/mc-blockpilot/actions/workflows/release.yml)
 [![game tests](https://github.com/sparten11740/mc-blockpilot/actions/workflows/game-tests.yml/badge.svg?branch=main)](https://github.com/sparten11740/mc-blockpilot/actions/workflows/game-tests.yml?query=branch%3Amain)
 
-A client-side Minecraft mod that lets AI agents and scripts see and play the game through a fast, token-efficient local
-interface: to play, or to play-test a mod while you develop it. For Fabric and Forge on Minecraft 1.20.1, NeoForge and
-Fabric on 1.21, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3, 26.4 and 26.4.1, and for plain Minecraft 26.1.2, 26.2, 26.3, 26.4
-and 26.4.1 without a mod loader.
+Blockpilot lets AI agents and scripts play Minecraft Java Edition through MCP or the command line.
+It runs in the client, so a mod test can click a button, check the player's inventory and take a screenshot.
 
 ![A script chops a tree, crafts a crafting table and places it, with the replies below the game](docs/images/01-scripted-play.png)
 
 ## Install
 
-Put the jar for your loader and Minecraft version from the [releases](../../releases) into the game's `mods` folder
-(Fabric also needs Fabric API) and start the game. Each jar runs on the Minecraft version it names only, so 26.4 and
-26.4.1 have one each. The 26.4 and 26.4.1 NeoForge jars are built against NeoForge's betas for them. The 1.20.1 Forge
-jar also runs on NeoForge 47.1. Blockpilot runs beside Sodium, and beside Embeddium on 1.20.1 Forge. It listens on
-`127.0.0.1` only, behind a token it creates. For a mod's dev environment, see
-[docs/dev-environment.md](docs/dev-environment.md).
+From [Releases](https://github.com/sparten11740/mc-blockpilot/releases), download the jar that matches
+your loader and **exact Minecraft version**.
 
-Without a mod loader, on Minecraft 26.1.2, 26.2, 26.3, 26.4 or 26.4.1: keep that version's vanilla jar in a folder whose
-path has no spaces, add an installation of that version in the Minecraft Launcher (or, where it offers that version, a
-vanilla instance in the CurseForge app) and append `-javaagent:<full path to the jar>` to its JVM arguments; see
-[docs/connecting.md](docs/connecting.md#without-a-mod-loader).
+| Minecraft | Builds |
+| --- | --- |
+| 1.20.1 | Fabric, Forge (also works on NeoForge 47.1) |
+| 1.21–1.21.11 (selected releases) | Fabric, NeoForge |
+| 26.1.2–26.4.1 | Fabric, NeoForge, vanilla |
 
-## Two ways to drive it
+- **[With a mod loader](docs/connecting.md#with-a-mod-loader)**, put the jar in the client's `mods` folder.
+  Fabric also requires Fabric API.
+- **[Without a mod loader](docs/connecting.md#without-a-mod-loader)**, put the vanilla jar in the game directory
+  and append `-javaagent:<filename>` to the installation's JVM arguments. Replace `<filename>` with the jar's name.
+- **For mod development**, [add Blockpilot as a runtime dependency](docs/dev-environment.md).
 
-At every start the game writes a launcher, `<game dir>/blockpilot/blockpilot` (`blockpilot.cmd` on Windows), that
-needs nothing else installed. The game dir is `~/Library/Application Support/minecraft` on macOS, `%APPDATA%\.minecraft`
-on Windows and `~/.minecraft` on Linux, or the instance's folder in a launcher such as Prism or CurseForge.
+## Connect
 
-### MCP, for AI agents
+Start Minecraft once. Blockpilot creates a launcher in your [game directory](docs/connecting.md#game-directory).
+It uses Minecraft's own Java, so there's nothing else to install.
 
-The launcher serves MCP over stdio. Add it to your agent once; it keeps working through restarts of the game. The agent
-gets three tools: `run` (a script of commands), `screenshot` and `help`.
+Minecraft can run in the background. Keyboard or mouse input in the game interrupts the current action.
+**F8** toggles agent control.
+
+### AI agents over MCP
+
+Add the launcher to your MCP client as a stdio server with the `--mcp` flag. For Claude Code, replace
+`<game dir>` with the full path and run this once.
 
 ```sh
 claude mcp add --transport stdio blockpilot -- "<game dir>/blockpilot/blockpilot" --mcp
 ```
 
-### Commands, from a shell or a script
+Your agent can now use `run` to execute scripts, `screenshot` to see the game and `help` to look up commands.
+The tools stay available across game restarts. See [MCP setup](docs/connecting.md#over-mcp) for Windows and HTTP.
 
-The launcher runs a script of commands, separated by `;`, and prints one reply per command. The first `err` stops the
-script, and the exit code is 0 when every command answered `ok`.
+### From a shell
+
+Join a world, then run this from the game directory to check your position, health and surroundings.
 
 ```sh
-"<game dir>/blockpilot/blockpilot" --wait-world "select iron_pickaxe; mine #logs x3; inv"
+./blockpilot/blockpilot "status; look"
 ```
 
-```
-ok hand:iron_pickaxe
-ok mine 3/3 oak_log
-ok
-  ~ 1:iron_pickaxe dur247/250
-  + 5:oak_log x3
-! got oak_log x3
-```
+In PowerShell or Command Prompt, use `.\blockpilot\blockpilot.cmd`. For longer scripts, use
+[`--script-file` or standard input](docs/connecting.md#from-a-shell).
 
-A long script can come from a file (`--script-file <path>`) or standard input (`-`).
+MCP and the shell use the same [command language](docs/command-language.md). Separate commands with `;`.
+For example, `mine #logs x3; inv` chops three logs and lists your inventory. Each command returns a short reply
+like `ok mine 3/3 oak_log`. By default, the first `err` stops the script. The launcher exits with code 0 only if
+every command succeeds.
 
-Agents see what happens through replies, logs and screenshots, like this `screenshot burst=8 every=7t sheet` of TNT
-going off:
+`screenshot burst=8 every=7t sheet` combines eight frames, seven game ticks apart, in a single PNG.
 
-![Eight frames of a TNT blast in a grid, each labelled with its frame number and game tick](docs/images/03-a-contact-sheet-of-a-blast.png)
-
-The window can stay in the background, and from 1.21.11 the game doesn't drop to its idle frame rate while an agent
-drives it. Real keyboard or mouse input stops what the agent is doing, and F8 turns agent control off. MCP over HTTP,
-the raw line protocol and the launcher's options: [docs/connecting.md](docs/connecting.md).
+![Eight frames of a TNT blast, each labelled with its frame number and game tick](docs/images/03-a-contact-sheet-of-a-blast.png)
 
 ## Commands
 
-`help <command>` in the game gives a command's full form. Commands take an entity as `e<id>` or by its tag or custom
-name as `@<name>`. [docs/commands.md](docs/commands.md) is the reference, and
-[docs/command-language.md](docs/command-language.md) covers scripts, waits and assertions.
+Use `help <command>` for syntax and reply fields, or browse the [command reference](docs/commands.md).
+Target entities by ID (`e<id>`) or by tag or custom name (`@<name>`).
 
 | Group | Command | What it does |
 | --- | --- | --- |
-| perception | `status` | Position, health, what the crosshair is on |
-| | `look` | Blocks and entities around the player |
-| | `entity` | One entity's position, motion and updates |
-| | `find` | Nearest blocks or entities by id, tag, pattern or block state |
-| | `block` | One block's state and light |
-| | `blocks` | The blocks in a region |
-| | `inv` | The inventory |
-| movement | `face` | Aim at a position or entity |
+| [perception](docs/commands.md#perception) | `status` | Check your position, health and crosshair target |
+| | `look` | List nearby blocks and entities |
+| | `entity` | Inspect an entity's position, motion and updates |
+| | `find` | Find nearby blocks or entities by ID, tag, pattern or block state |
+| | `block` | Inspect a block's state and light levels |
+| | `blocks` | List the blocks in a region |
+| | `inv` | List inventory contents |
+| [movement](docs/commands.md#movement) | `face` | Aim at a position or entity |
 | | `turn` | Set the camera's yaw and pitch |
-| | `move` | Walk a direction for blocks or ticks |
+| | `move` | Walk a set distance or for a number of ticks |
 | | `jump` | Jump |
-| | `sneak` | Sneak, or tap sneak |
+| | `sneak` | Hold or tap sneak |
 | | `sprint` | Sprint |
-| | `fly` | Fly in creative |
-| | `goto` | Walk to a position or entity along a path, through Baritone when it is installed |
-| interact | `use` | Use a block, entity or item |
+| | `fly` | Toggle flight in creative mode |
+| | `goto` | Walk to a position or entity, using Baritone if installed |
+| [interact](docs/commands.md#interact) | `use` | Use a block, entity or item |
 | | `attack` | Hit entities |
-| | `mine` | Break blocks by position or type, walking to them through Baritone when it is installed |
+| | `mine` | Mine blocks by position or type, using Baritone if installed |
 | | `place` | Place an item against a block |
-| inventory | `select` | Select a hotbar slot or item |
+| [inventory](docs/commands.md#inventory) | `select` | Select a hotbar slot or item |
 | | `swap` | Swap two inventory slots |
 | | `drop` | Drop items |
 | | `offhand` | Move an item to the offhand |
@@ -104,20 +100,21 @@ name as `@<name>`. [docs/commands.md](docs/commands.md) is the reference, and
 | | `take` | Take items from the open container |
 | | `put` | Put items into the open container |
 | | `craft` | Craft through the recipe book |
-| gui | `screen` | What is on screen, with its widgets and slots |
+| [gui](docs/commands.md#gui) | `screen` | Inspect the current screen, widgets and slots |
 | | `cursor` | Move the mouse pointer |
 | | `click` | Click a widget, slot or point |
 | | `close` | Close the screen |
-| input | `mouse` | Press, release or move the mouse |
+| [input](docs/commands.md#input) | `mouse` | Press, release or move the mouse |
 | | `drag` | Drag with a mouse button |
 | | `scroll` | Scroll the mouse wheel |
 | | `key` | Press or hold keys and key chords |
 | | `type` | Type text |
 | | `release` | Let go of held keys, buttons and movement |
-| talk | `chat` | Send a chat message |
+| [talk](docs/commands.md#talk) | `chat` | Send a chat message |
 | | `cmd` | Send a command as the player |
-| session | `worlds` | The saved worlds |
-| | `servers` | The server list |
+| | `trust` | List trusted players and show who is online |
+| [session](docs/commands.md#session) | `worlds` | List saved worlds |
+| | `servers` | List saved servers |
 | | `join` | Join a world or server |
 | | `leave` | Leave the world or server |
 | | `quit` | Close the game |
@@ -126,75 +123,72 @@ name as `@<name>`. [docs/commands.md](docs/commands.md) is the reference, and
 | | `snapshot` | Save and restore a world's state |
 | | `delete` | Delete a test world |
 | | `config` | Read and change NeoForge and Forge mod configs in memory |
-| | `client` | The game's versions, GPU backend and GPU |
-| | `mods` | The loaded mods with their files and SHA-256 as loaded |
-| integrated | `server` | Run a server command and get its output |
-| | `nbt` | The data of a block entity or entity |
+| | `client` | Show game and loader versions, GPU and graphics backend |
+| | `mods` | List loaded mods, their files and SHA-256 hashes |
+| [integrated](docs/commands.md#integrated) | `server` | Run a server command and get its output |
+| | `nbt` | Read NBT data from an entity or block entity |
 | | `tick` | Freeze, step or change the game's tick rate |
-| | `gametest` | Run the game's own GameTests and report each one |
-| observe | `screenshot` | Save frames, bursts and contact sheets, clean of HUD, overlays and effects |
-| | `camera` | Render from a placed camera: glide, follow, orbit, zoom and tilt, play a shot list, follow a Sable ship |
+| | `gametest` | Run GameTests and report each result |
+| [observe](docs/commands.md#observe) | `screenshot` | Save frames, bursts or contact sheets, optionally hiding the HUD and effects |
+| | `camera` | Move, orbit, zoom or tilt the camera, follow a target or play a shot list |
 | | `settle` | Wait until the chunks in view have loaded |
-| | `sounds` | The sounds that started or play now |
+| | `sounds` | List recent or currently playing sounds |
 | | `sound` | Play a sound on this client, at a position or as an interface sound |
-| | `messages` | Chat, action bar and title messages |
-| | `particles` | The particles spawned, by type or pattern |
-| | `option` | Change video and sound options for a while, or keep every frame clean |
-| | `pixels` | Measure the colour of parts of the frame |
-| | `flicker` | The brightness of parts of every frame over a time, and how fast they flicker |
-| | `record` | Record an MP4 with sound ([docs/recording.md](docs/recording.md)) |
-| | `log` | The game log |
-| performance | `perf` | Capture server, client and network performance |
+| | `messages` | Read chat, action bar and title messages |
+| | `particles` | List particles by type or pattern |
+| | `option` | Temporarily change video and sound settings |
+| | `pixels` | Measure colours in a region of the frame |
+| | `flicker` | Measure brightness and flicker frequency over time |
+| | `record` | [Record an MP4 with sound](docs/recording.md) |
+| | `log` | Read the game log |
+| [performance](docs/commands.md#performance) | `perf` | Capture server, client and network performance |
 | | `load` | Simulate a busy server, a slow client or a laggy network |
-| meta | `help` | The reference |
-| | `fmt` | Text or JSON replies |
+| [meta](docs/commands.md#meta) | `help` | Look up commands and errors |
+| | `fmt` | Choose text or JSON replies |
 | | `sub` | Push events and log lines as they happen |
 | | `stop` | Stop all actions |
-| | `wait` | Wait some ticks, or until a query matches |
+| | `wait` | Wait a set number of ticks or until a query matches |
 | | `sample` | Read queries every few ticks, alone or during an action |
 | | `assert` | Fail the script unless a query matches |
 | | `if` | Run a command only when a query matches |
-| sable ([docs](docs/sable.md)) | `sable:list` | With Sable: the ships and other sub-levels nearby |
-| | `sable:info` | A sub-level's pose, speed and height above ground |
-| | `sable:find` | Blocks aboard a sub-level |
-| | `sable:world` | A position aboard, in the world |
-| | `sable:plot` | A world position, aboard a sub-level |
+| [sable](docs/sable.md) | `sable:list` | List nearby Sable ships and other sub-levels |
+| | `sable:info` | Check a sub-level's pose, speed and height above ground |
+| | `sable:find` | Find blocks aboard a sub-level |
+| | `sable:world` | Convert ship coordinates to world coordinates |
+| | `sable:plot` | Convert world coordinates to ship coordinates |
 | | `sable:tp` | Put the player aboard, next to a block |
 
-## See it build
+## Building a lighthouse
 
-A lighthouse built block by block through Blockpilot, in Minecraft 26.3 with Fabric. Blockpilot also recorded the
-video, since it can capture the screen and the game's sound. Next to the game are the commands Blockpilot was sent and
-what it answered.
+Watch a script build a lighthouse block by block. The video shows each command and reply alongside the game.
+Blockpilot [recorded the video and game audio](docs/recording.md).
 
 https://github.com/user-attachments/assets/cfaabba8-f8eb-48d2-9dc7-678127e7bf45
 
-## More
-
-- [Testing a mod](docs/testing.md): smoke tests, CI and how Blockpilot fits with Minecraft's GameTests
-- [Adding your own commands](docs/extending.md) from another mod
-- [Building and releasing](docs/building.md)
-- [Playing with others safely](docs/safety.md)
-- [Changelog](CHANGELOG.md)
-
 ## Security
 
-- Player chat reaches agents only from `trustedPlayers` in `config/blockpilot/config.json`, empty by default and set
-  in that file only; everyone else's arrives as `withheld from=<name>`, on screen and in the logs too.
-- `agentCommands: "play"` in the same file keeps agents from slash commands not in `playSlashCommands`, other mods'
-  commands not in `allowedExtensions`, world files, recordings, mod configs, switching servers and quitting.
-- `dangerouslyAllowAll: true` there turns all of this off, for testing alone only; it is dangerous with other players.
-- Blockpilot can only limit what happens through the game. Keeping the agent off the computer it runs on is the job of
-  the agent's own setup; [safety.md](docs/safety.md) shows one for Claude Code.
+By default, Blockpilot listens on `127.0.0.1`, requires a token and allows agents to run all commands.
+It hides other players' chat from agents unless you add their names to `trustedPlayers` in
+`config/blockpilot/config.json`.
+
+Before playing with others, set `"agentCommands": "play"` in that file. This blocks agents from deleting worlds
+or switching servers and limits slash commands to those you allow. Leave `dangerouslyAllowAll` off.
+Blockpilot only controls access through the game. See [multiplayer safety and agent permissions](docs/safety.md)
+for how to limit access to your computer.
+
+## More
+
+- [Testing a mod and running GameTests in CI](docs/testing.md)
+- [Adding commands from another mod](docs/extending.md)
+- [Building and releasing](docs/building.md)
+- [Changelog](CHANGELOG.md)
 
 ## License
 
-Apache-2.0 or MIT, at your option; see [LICENSE-APACHE](LICENSE-APACHE) and [LICENSE-MIT](LICENSE-MIT). Neither
-license covers the name Blockpilot: forks need a name of their own.
+Choose [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT). Neither license covers the Blockpilot name.
+Forks need their own name.
 
-[Baritone](https://github.com/cabaletta/baritone), which `goto` and `mine` walk through when the player has installed
-it, is cabaletta's, under LGPL-3.0. Blockpilot neither ships it nor compiles against it: it calls Baritone's public API
-at run time. Only dev runs with `-Pblockpilot.baritone` fetch it, from cabaletta's GitHub releases, checked against
-their checksums.
+When installed separately, [Baritone](https://github.com/cabaletta/baritone) (LGPL-3.0) provides pathfinding
+for `goto` and `mine`. Blockpilot calls its public API at runtime and does not bundle it.
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

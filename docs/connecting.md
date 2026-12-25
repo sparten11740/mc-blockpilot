@@ -1,38 +1,50 @@
 # Connecting
 
-Put the jar for your loader into the client's `mods` folder (or a dev environment's `run/mods`, see
-[dev-environment.md](dev-environment.md)) and start the game. Once it is up, `<game dir>/blockpilot/endpoint.json` names
-the port (25599, or the next free one when several instances run) and the token file. The endpoint listens on
-`127.0.0.1` only and needs the token.
+## Game directory
+
+Use the game directory for the installation you want to control. The default is
+`~/Library/Application Support/minecraft` on macOS, `%APPDATA%\.minecraft` on Windows and `~/.minecraft` on Linux.
+For Prism or CurseForge, use the instance's game directory. In a [mod development environment](dev-environment.md),
+it's usually `run`.
+
+After you [install Blockpilot](../README.md#install) and start Minecraft, the game writes the launcher and
+`blockpilot/endpoint.json` in that directory. The file lists the port (25599 or the next free port) and the path to
+the token. By default, Blockpilot listens on `127.0.0.1` and requires the token.
+
+## With a mod loader
+
+Put the jar for your loader and Minecraft version in the client's `mods` folder. Fabric also needs Fabric API.
+The Forge jar works on NeoForge 47.1 as well. The NeoForge builds for Minecraft 26.4–26.4.1 use NeoForge betas.
+
+Blockpilot works alongside Sodium. On Forge it also works with Embeddium.
 
 ## Without a mod loader
 
-On plain Minecraft 26.1.2, 26.2, 26.3, 26.4 or 26.4.1, that version's vanilla jar
-(`blockpilot-<version>+26.4.1-vanilla.jar` for 26.4.1) runs as a Java agent instead:
+The vanilla build runs as a Java agent. Use it only with a plain Minecraft installation.
 
-1. Keep the jar in a folder whose path has no spaces, such as `/Users/<you>/blockpilot` on macOS (where the game folder
-   has one) or `C:\blockpilot` on Windows.
-2. In the Minecraft Launcher, add an installation under Installations with that release as its version, and under More
-   options append ` -javaagent:<full path to the jar>` to its JVM arguments.
-3. Start that installation. Blockpilot then writes its launcher and `endpoint.json` to the installation's game folder,
-   as with a loader.
+1. From [Releases](https://github.com/sparten11740/mc-blockpilot/releases), download the jar for your exact
+   Minecraft version ending in `-vanilla.jar`. Put it directly in the [game directory](#game-directory).
+2. In the Minecraft Launcher, open **Installations**, edit that installation and expand **More Options**.
+3. Append a space and `-javaagent:<filename>` to **JVM Arguments**, keeping the existing arguments. Use the actual
+   jar name, for example `-javaagent:blockpilot-1.12.0+26.4.1-vanilla.jar`.
+4. Save and start the installation. If the versions don't match, the agent logs the version it needs and
+   Minecraft starts without Blockpilot.
 
-In the CurseForge app, create a vanilla instance of that version and add the same argument to its Java arguments. It
-starts the game in the instance's folder, so a path relative to that works too and avoids spaces in the instance's name:
-with the jar in the instance's `mods` folder, `-javaagent:mods/<jar>`. From 26.2 on this hasn't been tried yet, and
-depends on the app offering those versions.
+Java resolves the filename from its working directory, so spaces in the game directory are fine. If your launcher
+starts Java elsewhere, use the full path and make sure the launcher passes the entire `-javaagent` option as one
+argument.
 
-On any other version the agent logs the one it supports, and the game starts without it. Use it on plain
-Minecraft only, not in an installation with a mod loader. There are no mod configs, so `config` answers
-`err unsupported`, and no other mod can add commands.
+In CurseForge, use a vanilla instance and add the same option to its Java arguments. If you put the jar in the
+instance's `mods` folder, use `-javaagent:mods/<filename>`. The CurseForge setup has been tested only on
+Minecraft 26.1.2.
+
+Vanilla has no mod configs, so `config` returns `err unsupported`. Only mod loaders support extension commands.
 
 ## From a shell
 
-At every start the game writes a launcher, `<game dir>/blockpilot/blockpilot` (`blockpilot.cmd` on Windows, where Git
-Bash runs the plain `blockpilot` beside it, as cmd.exe can't run a `.cmd` from Git Bash in a folder with a space), that
-runs Blockpilot's command-line client on the game's own Java with the jar it loaded, so it needs no `java` on the path,
-no Python and no Blockpilot checkout. It stays after the game exits and works across restarts; it appears while the game
-loads, so only the very first start in a directory has to wait for the file before using it.
+Blockpilot writes `<game dir>/blockpilot/blockpilot` at each start. The script uses the game's own Java and jar,
+so you can run it without installing anything else. On Windows, use `blockpilot.cmd` in PowerShell or Command Prompt.
+In Git Bash, use the `blockpilot` script beside it so paths with spaces work.
 
 ```sh
 "<game dir>/blockpilot/blockpilot" --wait-ready 300 --wait-world "status; look"
