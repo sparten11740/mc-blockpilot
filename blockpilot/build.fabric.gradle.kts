@@ -70,11 +70,13 @@ repositories {
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraft")
-    // Releases from 26.1 on ship with Mojang's names; older ones are mapped to them, with Parchment's parameter names.
+    // Releases from 26.1 on ship with Mojang's names; older ones are mapped to them, with Parchment parameter names when available.
     if (!project.loomx.isUnobfuscated) {
         mappings(loom.layered {
             officialMojangMappings()
-            parchment("org.parchmentmc.data:parchment-${prop("parchment_minecraft_version")}:${prop("parchment_mappings_version")}@zip")
+            if (project.hasProperty("parchment_mappings_version")) {
+                parchment("org.parchmentmc.data:parchment-${prop("parchment_minecraft_version")}:${prop("parchment_mappings_version")}@zip")
+            }
         })
     }
     modImplementation("net.fabricmc:fabric-loader:${prop("fabric_loader_version")}")
