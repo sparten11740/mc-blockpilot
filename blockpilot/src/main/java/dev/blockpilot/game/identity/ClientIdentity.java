@@ -2,7 +2,7 @@ package dev.blockpilot.game.identity;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-//? if >=1.21.11 {
+//? if >=1.21.5 {
 /*import com.mojang.blaze3d.systems.RenderSystem;
 *///?} else {
 import com.mojang.blaze3d.platform.GlUtil;
@@ -106,7 +106,7 @@ public final class ClientIdentity {
         //? if >=26.2 {
         /*var info = RenderSystem.getDevice().getDeviceInfo();
         return new Renderer(info.backendName(), info.name(), info.vendorName(), info.driverInfo());
-        *///?} else if >=1.21.11 {
+        *///?} else if >=1.21.5 {
         /*var device = RenderSystem.getDevice();
         return new Renderer(device.getBackendName(), device.getRenderer(), device.getVendor(), device.getVersion());
         *///?} else {

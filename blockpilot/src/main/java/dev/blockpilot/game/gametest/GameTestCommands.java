@@ -31,7 +31,7 @@ public final class GameTestCommands {
         registry.register(CommandSpec.action("gametest", this::run).onServer().group("integrated")
             .keyword("op", "run").arg("selector", ArgType.WORD)
             .help("runs the registered GameTests whose ids match the selector, * matching any run of characters: "
-                + "namespace:path on 26.x (gametest run mymod:*), class.method on 1.21.1 (gametest run mymod.*); "
+                + "namespace:path from 1.21.5 (gametest run mymod:*), class.method earlier (gametest run mymod.*); "
                 + "they build their structures beside the player, as /test run does, and server test clearall removes "
                 + "them. It answers once every test has ended, with a row per test, passed or failed with its "
                 + "message, or err no_test when nothing matches. NeoForge runs GameTests only in a development "

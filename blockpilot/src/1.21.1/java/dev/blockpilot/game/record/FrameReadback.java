@@ -71,7 +71,14 @@ final class FrameReadback implements AutoCloseable {
     /** Copies the frame just finished, stamped {@code nanos}, and hands the copies already done to the sink. */
     void capture(long nanos, FrameSink sink) {
         RenderTarget main = FrameCapture.mainTarget();
-        if (main.frameBufferId < 0) {
+        //? if >=1.21.5 {
+        /*var device = (com.mojang.blaze3d.opengl.GlDevice) com.mojang.blaze3d.systems.RenderSystem.getDevice();
+        var colour = (com.mojang.blaze3d.opengl.GlTexture) main.getColorTexture();
+        int framebuffer = colour == null ? -1 : colour.getFbo(device.directStateAccess(), main.getDepthTexture());
+        *///?} else {
+        int framebuffer = main.frameBufferId;
+        //?}
+        if (framebuffer < 0) {
             return;
         }
         if (pending == SLOTS && !deliverOldest(sink, false)) {
@@ -85,7 +92,7 @@ final class FrameReadback implements AutoCloseable {
         int readBound = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
         int drawBound = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         int packBound = GL11.glGetInteger(GL21.GL_PIXEL_PACK_BUFFER_BINDING);
-        Level source = new Level(main.frameBufferId, 0, main.width, main.height);
+        Level source = new Level(framebuffer, 0, main.width, main.height);
         for (Level half : halves) {
             blit(source, half);
             source = half;

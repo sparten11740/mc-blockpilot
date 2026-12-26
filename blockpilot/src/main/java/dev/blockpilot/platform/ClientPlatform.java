@@ -2,13 +2,13 @@ package dev.blockpilot.platform;
 
 import java.nio.file.FileSystems;
 import java.nio.file.Path;
-//? if >=1.21.11 {
+//? if >=1.21.9 {
 /*import java.util.HashSet;
 *///?}
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-//? if >=1.21.11 {
+//? if >=1.21.9 {
 /*import java.util.Set;
 *///?}
 import java.util.UUID;
@@ -144,7 +144,7 @@ public final class ClientPlatform {
     }
 
     private static Services services;
-    //? if >=1.21.11 {
+    //? if >=1.21.9 {
     /*private static final Set<KeyMapping.Category> CATEGORIES = new HashSet<>();
     *///?}
     /** {@link #modOf} per class name, "" for none; a class doesn't change mods. */
@@ -272,8 +272,8 @@ public final class ClientPlatform {
         return services().gameTestsOff();
     }
 
-    // Categories are registered objects from 26.1. A loader that leaves that to the mod calls this for each mapping.
-    //? if >=1.21.11 {
+    // Categories are registered objects from 1.21.9. A loader that leaves that to the mod calls this for each mapping.
+    //? if >=1.21.9 {
     /*public static void registerCategoryOf(KeyMapping mapping) {
         if (CATEGORIES.add(mapping.getCategory())) {
             KeyMapping.Category.register(mapping.getCategory().id());

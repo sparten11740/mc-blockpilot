@@ -6,7 +6,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-//? if >=1.21.11 {
+//? if >=1.21.6 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 *///?} else {
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -16,7 +16,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.chat.Component;
-//? if >=1.21.11 {
+//? if >=1.21.6 {
 /*import net.minecraft.resources.ResourceLocation;
 *///?}
 
@@ -33,7 +33,7 @@ public final class FabricClientEntrypoint implements ClientModInitializer {
         //? if >=26.4 {
         /*HudElementRegistry.addLast(ResourceLocation.fromNamespaceAndPath(Blockpilot.MOD_ID, "status"),
             graphics -> ClientPlatform.hooks().onHudRender(graphics));
-        *///?} else if >=1.21.11 {
+        *///?} else if >=1.21.6 {
         /*HudElementRegistry.addLast(ResourceLocation.fromNamespaceAndPath(Blockpilot.MOD_ID, "status"),
             (graphics, deltaTracker) -> ClientPlatform.hooks().onHudRender(graphics));
         *///?} else {
@@ -62,9 +62,9 @@ public final class FabricClientEntrypoint implements ClientModInitializer {
         *///?} else {
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> ClientPlatform.hooks().onServerChunkLoaded());
         //?}
-        //? if >1.21.1 {
+        //? if >=1.21.5 {
         /*ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> ClientPlatform.hooks().onServerChunkGenerated());
         *///?}
-        // Fabric API for 1.20.1 and 1.21 has no generate event, so NewChunkMixin reports new chunks up to 1.21.1.
+        // Fabric API for 1.20.1 and 1.21 has no generate event, so NewChunkMixin reports new chunks up to 1.21.4.
     }
 }

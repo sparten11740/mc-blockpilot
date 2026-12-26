@@ -15,7 +15,7 @@ import net.minecraft.gametest.framework.GameTestListener;
 import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.gametest.framework.RetryOptions;
 import net.minecraft.gametest.framework.StructureGridSpawner;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,23 +32,28 @@ final class GameTests {
 
     static Collection<String> ids(MinecraftServer server) {
         return server.registryAccess().lookupOrThrow(Registries.TEST_INSTANCE).listElementIds()
-            .map(key -> key.identifier().toString()).toList();
+            .map(key -> key.location().toString()).toList();
     }
 
     /** Starts the tests beside the player, telling the listener as each ends; null when none could start. */
     static GameTestRunner start(ServerPlayer player, List<String> ids, GameTestListener listener,
             BiConsumer<String, String> missingStructure) {
-        MinecraftServer server = player.level().getServer();
+        //? if >=1.21.6 {
+        ServerLevel origin = player.level();
+        //?} else {
+        /*ServerLevel origin = player.serverLevel();
+        *///?}
+        MinecraftServer server = origin.getServer();
         Registry<GameTestInstance> registry = server.registryAccess().lookupOrThrow(Registries.TEST_INSTANCE);
         List<GameTestInfo> infos = new ArrayList<>();
         for (String id : ids) {
-            Holder.Reference<GameTestInstance> test = registry.get(Identifier.parse(id)).orElseThrow();
+            Holder.Reference<GameTestInstance> test = registry.get(ResourceLocation.parse(id)).orElseThrow();
             //? if >=26.3 {
             /*ServerLevel level = server.getLevel(test.value().dimension());
             boolean hasStructure = level != null && level.getStructureTemplateManager().get(test.value().structure())
                 .isPresent();
             *///?} else {
-            ServerLevel level = player.level();
+            ServerLevel level = origin;
             boolean hasStructure = level.getStructureManager().get(test.value().structure()).isPresent();
             //?}
             // The runner would throw on the server thread for it; /test leaves such a test out too.
@@ -69,8 +74,8 @@ final class GameTests {
                 GameTestRunner.DEFAULT_TESTS_PER_ROW, false))
             .build();
         *///?} else {
-        GameTestRunner runner = GameTestRunner.Builder.fromInfo(infos, player.level())
-            .newStructureSpawner(new StructureGridSpawner(corner(player, player.level()),
+        GameTestRunner runner = GameTestRunner.Builder.fromInfo(infos, origin)
+            .newStructureSpawner(new StructureGridSpawner(corner(player, origin),
                 GameTestRunner.DEFAULT_TESTS_PER_ROW, false))
             .build();
         //?}

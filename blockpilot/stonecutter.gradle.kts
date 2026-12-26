@@ -14,8 +14,7 @@ stonecutter parameters {
     // they are checked in for (vcsVersion in settings.gradle.kts), src/26.1 and src/vanilla those of the oldest version
     // they serve. Rules run over all of them and switching the active version swaps them back, so each new text must
     // not appear in code the versions share, or in src/1.21.1. Changes beyond a rename go in `//? if` blocks instead.
-    // Each rule names the earliest release known to have the new name; only those from 1.21.11 on have been built
-    // against.
+    // Each rule names the earliest release known to have the new name; the rest use the old name.
     // Two rules mustn't match overlapping text, such as a "$RenderSection$" beside "RenderSection$RebuildTask":
     // Stonecutter applies only one of them, and the other version keeps the old name; a `//? if` does it instead.
     fun rename(since: String, from: String, to: String) =
@@ -41,24 +40,25 @@ stonecutter parameters {
     rename("1.21.2", ".getMaxBuildHeight() - 1", ".getMaxY()")
     // With the type's context: shared code has its own isIdentifier, which a bare rule would rename back.
     rename("1.21.11", "resources.ResourceLocation;", "resources.Identifier;")
+    rename("1.21.11", "resources/ResourceLocation;", "resources/Identifier;")
     rename("1.21.11", "ResourceLocation ", "Identifier ")
     rename("1.21.11", "ResourceLocation.", "Identifier.")
     rename("1.21.11", "dimension().location()", "dimension().identifier()")
     rename("1.21.11", "key.location()", "key.identifier()")
     rename("1.21.11", "sound.getLocation()", "sound.getIdentifier()")
-    rename("1.21.11", "getCurrentVersion().getId()", "getCurrentVersion().id()")
-    rename("1.21.11", ".getSharedSpawnPos()", ".getRespawnData().pos()")
+    rename("1.21.6", "getCurrentVersion().getId()", "getCurrentVersion().id()")
+    rename("1.21.9", ".getSharedSpawnPos()", ".getRespawnData().pos()")
     rename("26.1", "level.getDayTime()", "level.getOverworldClockTime()")
     // 26.1 moved the level's render states into a package of their own.
     rename("26.1", "renderer.state.CameraRenderState;", "renderer.state.level.CameraRenderState;")
     rename("26.1", "renderer.state.QuadParticleRenderState;", "renderer.state.level.QuadParticleRenderState;")
     rename("26.1", "renderer/state/QuadParticleRenderState;", "renderer/state/level/QuadParticleRenderState;")
-    rename("1.21.11", "getWindow().getWindow()", "getWindow().handle()")
+    rename("1.21.9", "getWindow().getWindow()", "getWindow().handle()")
     rename("26.1", "graphics.drawString(", "graphics.text(")
     rename("1.21.11", "camera.getYRot()", "camera.yRot()")
     rename("1.21.11", "camera.getXRot()", "camera.xRot()")
     rename("1.21.11", "camera.getPosition()", "camera.position()")
-    rename("1.21.11", ".getItem().canAttackBlock(", ".canDestroyBlock(")
+    rename("1.21.5", ".getItem().canAttackBlock(", ".canDestroyBlock(")
     rename("26.1", ".handleInventoryMouseClick(", ".handleContainerInput(")
     rename("26.1", "ClickType", "ContainerInput")
     rename("26.1", "client.gui.GuiGraphics;", "client.gui.GuiGraphicsExtractor;")

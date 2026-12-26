@@ -39,7 +39,7 @@ abstract class CleanEffectsMixin {
     private boolean hidden(Holder<MobEffect> effect) {
         return HudVisibility.clean() && !HudVisibility.inClientTick() && (Object) this == Minecraft.getInstance().player
             && (effect == MobEffects.NIGHT_VISION || effect == MobEffects.BLINDNESS || effect == MobEffects.DARKNESS
-            //? if >=1.21.11 {
+            //? if >=1.21.5 {
             /*|| effect == MobEffects.NAUSEA);
             *///?} else {
             || effect == MobEffects.CONFUSION);

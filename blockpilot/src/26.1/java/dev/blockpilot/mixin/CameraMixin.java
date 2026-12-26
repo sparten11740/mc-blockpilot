@@ -6,7 +6,11 @@ import net.minecraft.client.Camera;
 /*import net.minecraft.client.DeltaTracker;
 *///?} else {
 import net.minecraft.world.entity.Entity;
+//? if >=1.21.11 {
 import net.minecraft.world.level.Level;
+//?} else {
+/*import net.minecraft.world.level.BlockGetter;
+*///?}
 //?}
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -58,7 +62,11 @@ public abstract class CameraMixin {
     }
     *///?} else {
     @Inject(method = "setup", at = @At("TAIL"))
+    //? if >=1.21.11 {
     private void blockpilot$placed(Level level, Entity entity, boolean detached, boolean mirror, float partialTick,
+    //?} else {
+    /*private void blockpilot$placed(BlockGetter level, Entity entity, boolean detached, boolean mirror, float partialTick,
+    *///?}
         CallbackInfo info) {
         blockpilot$place(partialTick);
     }

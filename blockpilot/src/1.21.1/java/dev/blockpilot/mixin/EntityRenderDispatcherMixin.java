@@ -14,17 +14,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Times entity renderers (CPU side) per entity type during a performance capture. */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
-    @Inject(method = "render", at = @At("HEAD"))
-    private void blockpilot$start(Entity entity, double x, double y, double z, float rotationYaw, float partialTicks,
-        PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo info) {
+    //? if >=1.21.2 {
+    /*private static final String RENDER = "render(Lnet/minecraft/world/entity/Entity;DDDF"
+        + "Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V";
+    *///?} else {
+    private static final String RENDER = "render";
+    //?}
+
+    @Inject(method = RENDER, at = @At("HEAD"))
+    private void blockpilot$start(CallbackInfo info) {
         if (Perf.active) {
             Perf.entityRenderStart();
         }
     }
 
-    @Inject(method = "render", at = @At("RETURN"))
-    private void blockpilot$end(Entity entity, double x, double y, double z, float rotationYaw, float partialTicks,
-        PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo info) {
+    @Inject(method = RENDER, at = @At("RETURN"))
+    private void blockpilot$end(Entity entity, double x, double y, double z,
+        //? if <1.21.2 {
+        float rotationYaw,
+        //?}
+        float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo info) {
         if (Perf.active) {
             Perf.entityRenderEnd(Ids.of(entity));
         }

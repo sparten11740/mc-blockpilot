@@ -173,7 +173,7 @@ final class TestWorlds {
         //? if >=26.1 {
         /*LevelSettings settings = new LevelSettings(name, mode,
             new LevelSettings.DifficultySettings(difficulty, false, false), true, WorldDataConfiguration.DEFAULT);
-        *///?} else if >=1.21.11 {
+        *///?} else if >=1.21.2 {
         /*LevelSettings settings = new LevelSettings(name, mode, false, difficulty, true,
             new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
         *///?} else {
@@ -236,7 +236,11 @@ final class TestWorlds {
     private static Map<String, GameRuleNames.Kind> knownRules() {
         Map<String, GameRuleNames.Kind> known = new HashMap<>();
         //? if <1.21.11 {
+        //? if >=1.21.2 {
+        /*new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()).visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
+        *///?} else {
         GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
+        //?}
             @Override
             public <T extends GameRules.Value<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
                 known.put(key.getId(), kind(type.createArgument("value").getType()));

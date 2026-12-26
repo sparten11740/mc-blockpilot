@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Reports a server chunk that became full from a proto chunk, which is one that was generated; a chunk loaded full from
- * its save is built another way. Every loader takes it from here up to 1.21.1, as Fabric API for 1.20.1 and 1.21 has no
+ * its save is built another way. Every loader takes it from here up to 1.21.4, as Fabric API for 1.20.1 and 1.21 has no
  * event for it.
  */
 @Mixin(LevelChunk.class)

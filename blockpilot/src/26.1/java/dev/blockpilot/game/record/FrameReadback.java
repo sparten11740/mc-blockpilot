@@ -54,7 +54,7 @@ final class FrameReadback implements AutoCloseable {
         target = level(width, height, GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_COPY_SRC);
         for (int slot = 0; slot < SLOTS; slot++) {
             buffers[slot] = device.createBuffer(() -> "Blockpilot recording",
-                GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, (long) width * height * 4);
+                GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, Math.toIntExact((long) width * height * 4));
         }
     }
 
@@ -74,21 +74,40 @@ final class FrameReadback implements AutoCloseable {
             // Hands over every copy the GPU has finished.
         }
         halve(main.width, main.height);
+        //? if <1.21.11 {
+        /*// Before separate samplers, the filter belongs to the source texture itself.
+        var filter = main.filterMode;
+        try {
+            main.setFilterMode(com.mojang.blaze3d.textures.FilterMode.LINEAR);
+            blit(source);
+        } finally {
+            main.setFilterMode(filter);
+        }
+        *///?} else {
+        blit(source);
+        //?}
+        copy(nanos);
+    }
+
+    private void blit(GpuTextureView source) {
         for (Level half : halves) {
             Gpu.blit(source, half.view());
             source = half.view();
         }
         Gpu.blit(source, target.view());
+    }
+
+    private void copy(long nanos) {
         int slot = next;
         int generation = ++generations[slot];
         copied[slot] = false;
         stamps[slot] = nanos;
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
         //? if >=26.4 {
-        /*encoder.copyTextureToBuffer(target.texture(), buffers[slot], 0L, 0);
+        /*encoder.copyTextureToBuffer(target.texture(), buffers[slot], 0, 0);
         RenderSystem.queueFencedTask(() -> {
         *///?} else {
-        encoder.copyTextureToBuffer(target.texture(), buffers[slot], 0L, () -> {
+        encoder.copyTextureToBuffer(target.texture(), buffers[slot], 0, () -> {
         //?}
             if (generations[slot] == generation) {
                 copied[slot] = true;
@@ -167,6 +186,9 @@ final class FrameReadback implements AutoCloseable {
 
     private static Level level(int width, int height, int usage) {
         GpuTexture texture = Gpu.texture("Blockpilot recording", usage, width, height);
+        //? if <1.21.11 {
+        /*texture.setTextureFilter(com.mojang.blaze3d.textures.FilterMode.LINEAR, false);
+        *///?}
         return new Level(texture, RenderSystem.getDevice().createTextureView(texture));
     }
 }

@@ -21,10 +21,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class GameRendererMixin {
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
     private void blockpilot$placedFov(Camera camera, float partialTick, boolean useFovSetting,
+        //? if >=1.21.2 {
+        /*CallbackInfoReturnable<Float> info) {
+        *///?} else {
         CallbackInfoReturnable<Double> info) {
+        //?}
         Double fov = CameraControl.placedFov();
         if (useFovSetting && fov != null) {
+            //? if >=1.21.2 {
+            /*info.setReturnValue(fov.floatValue());
+            *///?} else {
             info.setReturnValue(fov);
+            //?}
         }
     }
 

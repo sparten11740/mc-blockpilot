@@ -3,9 +3,12 @@ package dev.blockpilot.game.common;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.GpuDevice;
+//? if >=1.21.5 {
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
+//?} else {
+/*import net.minecraft.client.Screenshot;
+*///?}
 import dev.blockpilot.mixin.NativeImageInvoker;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -27,6 +30,9 @@ public final class FrameCapture {
      * the framebuffer did before. The caller closes the image.
      */
     public static NativeImage read() {
+        //? if <1.21.5 {
+        /*return Screenshot.takeScreenshot(mainTarget());
+        *///?} else {
         RenderTarget target = mainTarget();
         GpuTexture texture = target.getColorTexture();
         if (texture == null) {
@@ -34,28 +40,42 @@ public final class FrameCapture {
         }
         int width = target.width;
         int height = target.height;
-        int pixelSize = Gpu.pixelSize(texture);
-        GpuDevice device = RenderSystem.getDevice();
-        try (GpuBuffer buffer = device.createBuffer(() -> "Blockpilot frame",
-            GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, (long) width * height * pixelSize)) {
-            //? if >=26.4 {
-            /*device.createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, 0);
-            *///?} else {
-            device.createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, () -> {
-            }, 0);
-            //?}
-            Gpu.awaitCopies();
-            NativeImage image = new NativeImage(width, height, false);
-            try {
-                Gpu.read(buffer, pixels -> copyUpright(pixels, image, pixelSize));
-            } catch (RuntimeException failure) {
-                image.close();
-                throw failure;
+        var device = RenderSystem.getDevice();
+        var encoder = device.createCommandEncoder();
+        NativeImage image = new NativeImage(width, height, false);
+        try {
+            //? if <1.21.6 {
+            /*int pixelSize = texture.getFormat().pixelSize();
+            try (GpuBuffer buffer = device.createBuffer(() -> "Blockpilot frame",
+                com.mojang.blaze3d.buffers.BufferType.PIXEL_PACK, com.mojang.blaze3d.buffers.BufferUsage.STREAM_READ,
+                Math.toIntExact((long) width * height * pixelSize))) {
+                encoder.copyTextureToBuffer(texture, buffer, 0, () -> {}, 0);
+                try (var view = encoder.readBuffer(buffer)) {
+                    copyUpright(view.data(), image, pixelSize);
+                }
             }
+            *///?} else {
+            int pixelSize = Gpu.pixelSize(texture);
+            try (GpuBuffer buffer = device.createBuffer(() -> "Blockpilot frame",
+                GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, Math.toIntExact((long) width * height * pixelSize))) {
+                //? if >=26.4 {
+                /*encoder.copyTextureToBuffer(texture, buffer, 0, 0);
+                *///?} else {
+                encoder.copyTextureToBuffer(texture, buffer, 0, () -> {}, 0);
+                //?}
+                Gpu.awaitCopies();
+                Gpu.read(buffer, pixels -> copyUpright(pixels, image, pixelSize));
+            }
+            //?}
             return image;
+        } catch (RuntimeException | Error failure) {
+            image.close();
+            throw failure;
         }
+        //?}
     }
 
+    //? if >=1.21.5 {
     /** The framebuffer's rows run bottom up. */
     private static void copyUpright(ByteBuffer pixels, NativeImage image, int pixelSize) {
         int width = image.getWidth();
@@ -67,6 +87,7 @@ public final class FrameCapture {
             }
         }
     }
+    //?}
 
     public static RenderTarget mainTarget() {
         //? if >=26.2 {
@@ -93,6 +114,11 @@ public final class FrameCapture {
 
     /** Draws a colour whose red and blue are equal, so it reads the same as ARGB or ABGR, blending below opaque. */
     public static void draw(NativeImage image, int x, int y, int color) {
+        //? if >=1.21.11 {
         image.setPixel(x, y, color >>> 24 == 0xFF ? color : ARGB.alphaBlend(image.getPixel(x, y), color));
+        //?} else {
+        /*image.setPixel(x, y, color >>> 24 == 0xFF ? color
+            : ARGB.opaque(ARGB.lerp(ARGB.alpha(color) / 255f, image.getPixel(x, y), color)));
+        *///?}
     }
 }

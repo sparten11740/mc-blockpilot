@@ -42,10 +42,10 @@ public final class HudVisibility {
     /** At the end of each client tick, from a mixin. */
     public static void clientTickEnded() {
         inClientTick = false;
-        //? if <1.21.11 {
+        //? if <1.21.5 {
         var player = Minecraft.getInstance().player;
         if (clean() && player != null) {
-            // Nausea's warp is drawn from these, which the tick raises; from 1.21.11 it is drawn from the effect.
+            // Nausea's warp is drawn from these, which the tick raises; from 1.21.5 it is drawn from the effect.
             player.spinningEffectIntensity = 0;
             player.oSpinningEffectIntensity = 0;
         }

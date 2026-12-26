@@ -206,9 +206,9 @@ def version_steps(version, world):
              r"!capped="])
     # The game's frame-rate limit for a player without input came in 1.21.2, with the menu's in it.
     menu_cap = (f"leave; status; join world {world}",
-                [r"^ok menu .*fps_cap=60\(menu\)" if version >= (1, 21, 11) else r"^ok menu (?!.*fps_cap)",
+                [r"^ok menu .*fps_cap=60\(menu\)" if version >= (1, 21, 5) else r"^ok menu (?!.*fps_cap)",
                  rf"ok joined {world}"])
-    if version >= (1, 21, 11):
+    if version >= (1, 21, 2):
         # From afk whatever the client had, so the option counts as changed.
         idle_limit = ("option inactivityFpsLimit afk; option inactivityFpsLimit minimized; option reset",
                       [r"inactivityFpsLimit minimized was afk", r"restored inactivityFpsLimit"])
@@ -217,7 +217,7 @@ def version_steps(version, world):
     return [("graphics option sets and resets", *graphics), ("key names are the game's", *function_key),
             ("a held key is seen when the game polls for it", *polled_key), ("perf", *perf),
             ("the idle frame-rate limit option sets and resets", *idle_limit),
-            ("status names the menu's frame-rate cap from 1.21.11", *menu_cap)]
+            ("status names the menu's frame-rate cap from 1.21.5", *menu_cap)]
 
 
 def test_world_rules(version):
@@ -697,13 +697,13 @@ TEST_MARKER = "blockpilot-test.json"
 
 def check_gametests(game_dir, world):
     """gametest run answers a row for a test that passes and one that fails on purpose, and err no_test for a selector
-    matching none: from 1.21.11 the block-based tests of a data pack, before it Blockpilot's own dev tests. The data
+    matching none: from 1.21.5 the block-based tests of a data pack, before it Blockpilot's own dev tests. The data
     pack makes the game ask about experimental settings when the world loads: join world answers for a test world and
     leaves the question on screen for any other."""
     save = os.path.join(game_dir, "saves", world)
     version = game_version(game_dir)
-    # From 1.21.5 tests are data: on 1.21.11 and later a data pack's block-based tests.
-    if version >= (1, 21, 11):
+    # From 1.21.5 tests are data, supplied by a data pack.
+    if version >= (1, 21, 5):
         pack = os.path.join(save, "datapacks", "gametests")
         os.makedirs(pack, exist_ok=True)
         with open(os.path.join(pack, "pack.mcmeta"), "w", encoding="utf-8") as mcmeta:
@@ -1207,9 +1207,8 @@ def check_camera_away(game_dir):
 def check_entity_names(game_dir):
     """@<name> takes the entity tagged or called so wherever e<id> is taken, on the client and on the server thread,
     the nearest of several to where the server takes the player to be, and fails when no entity has the name."""
-    # A custom name is a text component: JSON inside an NBT string before 26.1, SNBT from then on.
     # 1.21.5 made names in entity data text components rather than JSON in a string.
-    daisy = "'\"Daisy\"'" if game_version(game_dir) < (1, 21, 11) else '"Daisy"'
+    daisy = "'\"Daisy\"'" if game_version(game_dir) < (1, 21, 5) else '"Daisy"'
     _, output = run(game_dir, f"{CLEAR}; {LEVEL}; ?server kill @e[type=minecraft:cow]; "
                               "server as=player summon minecraft:cow ~3 ~ ~4 {Tags:[\"star\"],NoAI:1b}; "
                               "server as=player summon minecraft:cow ~3 ~ ~40 {Tags:[\"star\"],NoAI:1b}; "

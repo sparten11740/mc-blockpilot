@@ -37,7 +37,9 @@ import net.minecraft.server.level.ServerPlayer;
 //? if >=1.21.11 {
 /*import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.permissions.PermissionSet;
-import net.minecraft.util.ProblemReporter;
+*///?}
+//? if >=1.21.6 {
+/*import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueOutput;
 *///?}
 import net.minecraft.world.entity.Entity;
@@ -112,7 +114,7 @@ final class ServerCommands {
         if (player == null) {
             return server().overworld();
         }
-        //? if >=1.21.11 {
+        //? if >=1.21.6 {
         /*return player.level();
         *///?} else {
         return player.serverLevel();
@@ -229,7 +231,7 @@ final class ServerCommands {
             if (entity == null) {
                 throw new CommandException("no_entity", token);
             }
-            //? if >=1.21.11 {
+            //? if >=1.21.6 {
             /*TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING,
                 level.registryAccess());
             entity.saveWithoutId(output);

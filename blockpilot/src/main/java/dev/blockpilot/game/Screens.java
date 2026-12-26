@@ -8,7 +8,7 @@ import dev.blockpilot.game.common.ClientScreens;
 import dev.blockpilot.game.common.Ids;
 import dev.blockpilot.game.input.Injection;
 import dev.blockpilot.mixin.AbstractContainerScreenAccessor;
-//? if >=1.21.11 {
+//? if >=1.21.6 {
 /*import dev.blockpilot.mixin.AbstractWidgetAccessor;
 *///?}
 import dev.blockpilot.mixin.CreativeModeInventoryScreenAccessor;
@@ -43,7 +43,7 @@ import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
-//? if <1.21.11 {
+//? if <1.21.9 {
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 //?}
 import net.minecraft.client.gui.screens.Screen;
@@ -99,7 +99,7 @@ final class Screens {
         if (screen instanceof JoinMultiplayerScreen) {
             return "multiplayer";
         }
-        //? if >=1.21.11 {
+        //? if >=1.21.9 {
         /*if (screen instanceof ConnectScreen || screen instanceof LevelLoadingScreen
             || screen instanceof GenericMessageScreen) {
         *///?} else {
@@ -315,7 +315,7 @@ final class Screens {
             if (!widget.active) {
                 fields.put("active", false, "inactive");
             }
-            //? if >=1.21.11 {
+            //? if >=1.21.6 {
             /*boolean tooltip = ((AbstractWidgetAccessor) widget).blockpilot$tooltip().get() != null;
             *///?} else {
             boolean tooltip = widget.getTooltip() != null;

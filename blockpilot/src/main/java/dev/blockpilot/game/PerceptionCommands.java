@@ -89,7 +89,7 @@ final class PerceptionCommands {
             .field("camera", "a placed camera's absolute position, where the last frame drew it")
             .field("cam_fov", "a placed camera's own vertical field of view in degrees (camera … fov=)")
             .field("aboard", "with Sable: the sub-level the player stands on or rides")
-            .field("fps_cap", "from 1.21.11: the frame-rate cap the game puts on by itself, when it does")
+            .field("fps_cap", "from 1.21.5: the frame-rate cap the game puts on by itself, when it does")
             .field("fps_cap_by", "why: minimized, afk (no keyboard or mouse input) or menu (outside a world)")
             .example("status"));
         registry.register(CommandSpec.query("look", this::look).needsWorld().diffable()

@@ -22,7 +22,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientPacketListenerMixin {
     private static final String ON_CLIENT_THREAD = "Lnet/minecraft/network/protocol/PacketUtils;"
         + "ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;"
+        //? if >=1.21.9 {
         + "Lnet/minecraft/network/PacketProcessor;)V";
+        //?} else {
+        /*+ "Lnet/minecraft/util/thread/BlockableEventLoop;)V";
+        *///?}
 
     @Inject(method = "handleMoveEntity", at = @At(value = "INVOKE", target = ON_CLIENT_THREAD, shift = At.Shift.AFTER))
     private void blockpilot$moved(ClientboundMoveEntityPacket packet, CallbackInfo info) {

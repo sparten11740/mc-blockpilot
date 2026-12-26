@@ -2,10 +2,12 @@ package dev.blockpilot.platform.neoforge;
 
 import dev.blockpilot.Blockpilot;
 import dev.blockpilot.platform.ClientPlatform;
-//? if >=1.21.11 {
+//? if >=1.21.6 {
 /*import java.util.List;
 import java.util.Locale;
-import net.minecraft.client.KeyMapping;
+*///?}
+//? if >=1.21.9 {
+/*import net.minecraft.client.KeyMapping;
 *///?}
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -34,7 +36,7 @@ public final class NeoForgeClientEntrypoint {
         Blockpilot.init();
 
         modEventBus.addListener(RegisterKeyMappingsEvent.class, event -> {
-            //? if >=1.21.11 {
+            //? if >=1.21.9 {
             /*services.keyMappings().stream().map(KeyMapping::getCategory).distinct().forEach(event::registerCategory);
             *///?}
             services.keyMappings().forEach(event::register);
@@ -43,20 +45,28 @@ public final class NeoForgeClientEntrypoint {
 
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> ClientPlatform.hooks().onClientTickEnd());
         // Between the first and the last listener of a stage run all its other handlers, which a capture times.
+        //? if >=1.21.6 {
         //? if >=26.1 {
         /*List<Class<? extends RenderLevelStageEvent>> stages = List.of(RenderLevelStageEvent.AfterSky.class,
             RenderLevelStageEvent.AfterOpaqueBlocks.class, RenderLevelStageEvent.AfterOpaqueFeatures.class,
             RenderLevelStageEvent.AfterTranslucentFeatures.class, RenderLevelStageEvent.AfterTranslucentBlocks.class,
             RenderLevelStageEvent.AfterTranslucentParticles.class, RenderLevelStageEvent.AfterWeather.class,
             RenderLevelStageEvent.AfterLevel.class);
-        *///?} else if >=1.21.11 {
+        *///?} else {
         /*List<Class<? extends RenderLevelStageEvent>> stages = List.of(RenderLevelStageEvent.AfterSky.class,
             RenderLevelStageEvent.AfterOpaqueBlocks.class, RenderLevelStageEvent.AfterEntities.class,
-            RenderLevelStageEvent.AfterTranslucentBlocks.class, RenderLevelStageEvent.AfterTripwireBlocks.class,
+        *///?}
+        //? if <1.21.9 {
+            /*RenderLevelStageEvent.AfterBlockEntities.class,
+            *///?}
+        //? if <26.1 {
+            /*RenderLevelStageEvent.AfterTranslucentBlocks.class, RenderLevelStageEvent.AfterTripwireBlocks.class,
             RenderLevelStageEvent.AfterParticles.class, RenderLevelStageEvent.AfterWeather.class,
             RenderLevelStageEvent.AfterLevel.class);
         *///?}
-        //? if >=1.21.11 {
+        //?}
+        // A separate condition lets Stonecutter uncomment the listeners after the nested stage lists.
+        //? if >=1.21.6 {
         /*// Each stage is its own event class here, named after the stage (AfterSky is after_sky).
         stages.forEach(stage -> {
             String name = stage.getSimpleName().replaceAll("(?<=[a-z])(?=[A-Z])", "_").toLowerCase(Locale.ROOT);
@@ -88,11 +98,11 @@ public final class NeoForgeClientEntrypoint {
             event -> ClientPlatform.hooks().onServerTickEnd(event.getServer()));
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class,
             event -> ClientPlatform.hooks().onServerStopping(event.getServer()));
-        // New chunks come from NewChunkMixin up to 1.21.1, as on Fabric.
+        // New chunks come from NewChunkMixin up to 1.21.4, as on Fabric.
         NeoForge.EVENT_BUS.addListener(ChunkEvent.Load.class, event -> {
             if (!event.getLevel().isClientSide()) {
                 ClientPlatform.hooks().onServerChunkLoaded();
-                //? if >1.21.1 {
+                //? if >=1.21.5 {
                 /*if (event.isNewChunk()) {
                     ClientPlatform.hooks().onServerChunkGenerated();
                 }

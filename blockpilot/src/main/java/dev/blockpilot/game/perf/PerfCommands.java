@@ -24,7 +24,7 @@ import dev.blockpilot.game.sable.SableSupport;
 import dev.blockpilot.game.sable.SubLevels;
 import dev.blockpilot.mixin.ChunkMapAccessor;
 import dev.blockpilot.mixin.ParticleEngineAccessor;
-//? if >=1.21.11 {
+//? if >=1.21.9 {
 /*import dev.blockpilot.mixin.ParticleGroupAccessor;
 *///?}
 import dev.blockpilot.platform.ClientPlatform;
@@ -50,7 +50,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
-//? if >=1.21.11 {
+//? if >=1.21.9 {
 /*import net.minecraft.client.particle.ParticleGroup;
 *///?}
 import net.minecraft.core.BlockPos;
@@ -92,7 +92,7 @@ public final class PerfCommands {
                 + "changes the server sends to clients per block, block entity type and sub-level, and the 50 "
                 + "positions with the most (a capture tracks the first 65,536 positions it sees; "
                 + "block_change_positions_untracked counts the changes at the others), "
-                + "client FPS/1% low/frame times, the frames the game capped by itself by reason (from 1.21.11, "
+                + "client FPS/1% low/frame times, the frames the game capped by itself by reason (from 1.21.5, "
                 + "which lifts the idle cap during a capture), GPU time per frame the game timed, the 1-minute load "
                 + "average at start and end, block-entity and entity renderer time per type, particle tick and "
                 + "render time per type with live counts and the mod and class that spawned them on the client or "
@@ -343,7 +343,7 @@ public final class PerfCommands {
     /** The particles alive now, per type; on the client thread. */
     private static Map<String, Integer> liveParticles() {
         Map<String, Integer> live = new HashMap<>();
-        //? if >=1.21.11 {
+        //? if >=1.21.9 {
         /*for (ParticleGroup<?> group : ((ParticleEngineAccessor) Minecraft.getInstance().particleEngine)
             .blockpilot$particles().values()) {
             for (Particle particle : ((ParticleGroupAccessor) group).blockpilot$particles()) {

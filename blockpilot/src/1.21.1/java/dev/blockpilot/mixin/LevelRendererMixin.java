@@ -33,8 +33,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LevelRendererMixin {
     //? if >=1.21 {
     @Inject(method = "renderLevel", at = @At("HEAD"))
-    private void blockpilot$frameCamera(DeltaTracker deltaTracker, boolean renderBlockOutline, Camera camera,
-        GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f frustumMatrix, Matrix4f projectionMatrix,
+    private void blockpilot$frameCamera(
+        //? if >=1.21.2 {
+        /*com.mojang.blaze3d.resource.GraphicsResourceAllocator allocator,
+        *///?}
+        DeltaTracker deltaTracker, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer,
+        //? if <1.21.4 {
+        LightTexture lightTexture,
+        //?}
+        Matrix4f frustumMatrix, Matrix4f projectionMatrix,
         CallbackInfo info) {
         PixelCommands.recordFrame(camera.getPosition(), frustumMatrix, projectionMatrix);
     }

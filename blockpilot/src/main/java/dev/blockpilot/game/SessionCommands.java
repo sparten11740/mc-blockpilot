@@ -23,7 +23,7 @@ import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-//? if >=1.21.11 {
+//? if >=1.21.6 {
 /*import net.minecraft.client.multiplayer.ClientLevel;
 *///?}
 import net.minecraft.client.multiplayer.ServerData;
@@ -245,13 +245,13 @@ final class SessionCommands {
         boolean local = minecraft.isLocalServer();
         if (minecraft.level != null) {
             leaving = true;
-            //? if >=1.21.11 {
+            //? if >=1.21.6 {
             /*minecraft.level.disconnect(ClientLevel.DEFAULT_QUIT_MESSAGE);
             *///?} else {
             minecraft.level.disconnect();
             //?}
         }
-        //? if >=1.21.11 {
+        //? if >=1.21.6 {
         /*if (local) {
             minecraft.disconnectWithSavingScreen();
         } else {

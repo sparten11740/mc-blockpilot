@@ -22,10 +22,13 @@ import net.minecraft.client.PrioritizeChunkUpdates;
 import net.minecraft.sounds.SoundSource;
 //? if >=1.21.11 {
 /*import net.minecraft.client.GraphicsPreset;
-import net.minecraft.client.InactivityFpsLimit;
-import net.minecraft.server.level.ParticleStatus;
 *///?} else {
 import net.minecraft.client.GraphicsStatus;
+//?}
+//? if >=1.21.2 {
+/*import net.minecraft.client.InactivityFpsLimit;
+import net.minecraft.server.level.ParticleStatus;
+*///?} else {
 import net.minecraft.client.ParticleStatus;
 //?}
 
@@ -362,7 +365,7 @@ public final class ClientOptions {
             new Decimal("entityDistanceScaling", Options::entityDistanceScaling),
             new Whole("maxFps", Options::framerateLimit),
             new Toggle("enableVsync", Options::enableVsync),
-            //? if >=1.21.11 {
+            //? if >=1.21.2 {
             /*new Choice<>("inactivityFpsLimit", Options::inactivityFpsLimit, InactivityFpsLimit.class),
             *///?}
             new Choice<>("prioritizeChunkUpdates", Options::prioritizeChunkUpdates, PrioritizeChunkUpdates.class),

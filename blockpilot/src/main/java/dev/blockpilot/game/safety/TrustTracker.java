@@ -73,7 +73,7 @@ public final class TrustTracker {
         }
         Map<UUID, String> players = new HashMap<>();
         for (PlayerInfo info : connection.getOnlinePlayers()) {
-            //? if >=1.21.11 {
+            //? if >=1.21.9 {
             /*players.put(info.getProfile().id(), info.getProfile().name());
             *///?} else {
             players.put(info.getProfile().getId(), info.getProfile().getName());

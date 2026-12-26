@@ -1,6 +1,6 @@
 package dev.blockpilot.mixin;
 
-//? if >=1.21.11 {
+//? if >=1.21.9 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 *///?}
 //? if <26.2 {
@@ -10,7 +10,7 @@ import dev.blockpilot.game.perf.Perf;
 import net.minecraft.client.Minecraft;
 //? if <1.21 {
 /*import net.minecraft.client.Options;
-*///?} else if <1.21.11 {
+*///?} else if <1.21.9 {
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 //?}
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +29,7 @@ abstract class GpuTimeMixin {
     private boolean blockpilot$timeGpu(Options options) {
         return options.renderDebug || Perf.timesGpu();
     }
-    *///?} else if <1.21.11 {
+    *///?} else if <1.21.9 {
     @Redirect(method = "runTick", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;showDebugScreen()Z"))
     private boolean blockpilot$timeGpu(DebugScreenOverlay overlay) {
@@ -37,7 +37,8 @@ abstract class GpuTimeMixin {
     }
     //?} else if <26.1 {
     /*@ModifyExpressionValue(method = "runTick", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled"))
+        target = "Lnet/minecraft/client/gui/components/debug/DebugScreenEntryList;isCurrentlyEnabled"
+            + "(Lnet/minecraft/resources/ResourceLocation;)Z"))
     private boolean blockpilot$timeGpu(boolean shown) {
         return shown || Perf.timesGpu();
     }
