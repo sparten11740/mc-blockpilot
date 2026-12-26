@@ -14,7 +14,9 @@ the token. By default, Blockpilot listens on `127.0.0.1` and requires the token.
 ## With a mod loader
 
 Put the jar for your loader and Minecraft version in the client's `mods` folder. Fabric also needs Fabric API.
-The Forge jar works on NeoForge 47.1 as well. The NeoForge builds for Minecraft 26.4–26.4.1 use NeoForge betas.
+A filename such as `blockpilot-<version>+1.21.6-1.21.8-fabric.jar` covers every release from 1.21.6 through 1.21.8.
+Use the Fabric API for the version you play. The Forge jar works on NeoForge 47.1 as well. The NeoForge builds for
+Minecraft 1.21.2, 1.21.6–1.21.7, 1.21.9 and 26.4–26.4.1 use NeoForge betas.
 
 Blockpilot works alongside Sodium. On Forge it also works with Embeddium.
 

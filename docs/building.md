@@ -4,7 +4,7 @@
 ./gradlew build
 ```
 
-Gradle runs on JDK 25 and fetches the JDK each build needs: 17 for 1.20.1, 21 for 1.21, 1.21.1 and 1.21.11, and 25 for
+Gradle runs on JDK 25 and fetches the JDK each build needs: 17 for 1.20.1, 21 for 1.21–1.21.11, and 25 for
 26.x. Every jar lands in `build/libs/`, tagged with the Minecraft version and loader, e.g.
 `blockpilot-1.12.0+1.21.1-neoforge.jar` or `blockpilot-1.12.0+26.1.2-fabric.jar`. The Forge jar there is the one
 remapped to the game's intermediate names, which Forge 1.20.1 runs mods with; the development jar stays in the node's
@@ -14,7 +14,7 @@ NeoForge or Fabric dev client with Baritone: it fetches the build that node's `g
 (`baritone_version`) from cabaletta's GitHub releases and checks it against `baritone_sha1`, the SHA-1 in that release's
 `checksums.txt`. It goes on the dev client's runtime classpath only, never into a jar. NeoForge and Forge dev clients
 start with `-Dneoforge.enableGameTest=true` or `-Dforge.enableGameTest=true`, which `gametest run` needs there, and the
-1.20.1 to 1.21.1 dev clients include `src/gameTests/`, two GameTests of Blockpilot's own (one fails on purpose) that
+1.20.1 to 1.21.4 dev clients include `src/gameTests/`, two GameTests of Blockpilot's own (one fails on purpose) that
 the smoke test runs; the published jars leave them out.
 
 The mod is one source tree, built with [Stonecutter](https://stonecutter.kikugie.dev/) once per Minecraft version and
@@ -34,11 +34,12 @@ versions lives in `src/1.21.1/` and `src/26.1/`: mixins too different for a cond
 same name and methods in each (`CraftingRecipes`, `FrameCapture`). Mixins that work on every version are in `src/main/`,
 and each tree's `blockpilot.mixins.json` lists both kinds. `src/1.21.1/` serves 1.20.1 too, through `//? if >=1.21`
 blocks, and holds what only 1.20.1 needs: its port of the tick rate manager, which arrived in 1.20.3, and its packet
-ids. `src/26.1/` serves 1.21.11 and later, through `//? if >=26.1` blocks where 1.21.11 differs; 1.21.11 already has
-most of what came after 1.21.1, so a condition between the two names 1.21.11. Its access widener is written in 26.x's
-own names, and the Fabric build gives 1.21.11's copy the header of the names Loom maps the game to. These trees and
+ids. From 1.21.5 the main tree beside `src/main/` is `src/26.1/`. The APIs changed at different times, so
+`blockpilot/version-sources.gradle.kts` takes individual classes from the other tree where needed and adjusts the
+mixin list. For example, 1.21.2–1.21.4 already use the newer recipe book but still run GameTests written in Java.
+Fabric Loom gives the access widener the right namespace header for the mapped 1.21.x builds. These trees and
 `src/vanilla/` go through Stonecutter too, so the same comments and rules work in them, but they aren't on every node,
-so switching the active node leaves them as checked in, for their oldest version. So a node from 26.2 on doesn't compile
+so switching the active node leaves them as checked in. So a node from 26.2 on doesn't compile
 as the active node, in an IDE too: build it by its Gradle path, with another node active.
 
 To add a target: add it with `target(...)` in `settings.gradle.kts`, create
@@ -49,14 +50,20 @@ difference goes in the class that already holds its kind where there is one: `Cl
 for that, as 26.1 did from 1.21.1. A rename rule's new text must not already appear in the shared sources: switching
 versions applies the rules backwards, which would rename that text too. `RenameRulesTest` checks this, and that every
 rule has a use, while the checked-in node is the active one. Set `sable_companion_version` only for versions Sable
-publishes its companion API for. In `.github/workflows/release.yml`, add a row for each loader jar to upload, or that
-jar never reaches CurseForge; `tools/test_targets.py` refuses to start without it.
+publishes its companion API for. The test and release workflows both read the targets from `settings.gradle.kts`.
+
+Each target keeps its own build, dev run and Maven coordinate. For releases, `tools/targets.py` collects one jar
+per loader and Minecraft range. The 1.21.2–1.21.3, 1.21.6–1.21.8 and 1.21.9–1.21.10 ranges each share a jar on
+each loader. Set the same `minecraft_version_range` and minimum dependencies on every member of a range. Test the
+packaged jar on each version. Collection fails if any patch is missing or any jar entry differs, apart from the
+version stamps Stonecutter and Loom write to the manifest. To check locally after a full build, run
+`mkdir -p build/release && python3 tools/targets.py build/release` and inspect the printed CurseForge matrix.
 
 A target can build against a pre-release, as `26.4-fabric` did until 26.4 was out. It is declared as the release
 (`target("26.4", "fabric")`), so `//? if >=26.4` holds on it, while its `minecraft_version` names the pre-release
 (`26.4-pre-3`), as do its jar and dev client, and its `minecraft_version_range` takes every pre-release and the release
-(`~26.4-`). CurseForge has no such game version, so it has no row in the release workflow and its jar ships on GitHub
-only; `tools/test_targets.py` doesn't ask for one. At the release, its properties change and it gets its row.
+(`~26.4-`). The jar ships on GitHub only until its properties name the release. Then the workflow includes it on
+CurseForge too.
 
 Code every target compiles, and the API jar, keeps to Java 17's language and library, as 1.20.1 is played on Java 17:
 no `switch` patterns, no `List.getFirst()`. The 1.20.1 nodes compile it with Java 17, so such code fails their build;
@@ -79,7 +86,7 @@ smoke` or `--suite security` runs only one of the two (the default is `all`). It
 exits non-zero if any assertion failed, naming the target and the assertion; a failure doesn't stop the targets after
 it. JSON shapes must match those of the other targets of the loader, where the vanilla targets count as Fabric and the
 Forge target as NeoForge, as saved in `build/test-targets/<target>/` along with the logs and each target's
-`results.json`. All the targets take about 30 minutes. Leave the game windows alone meanwhile: real input takes control
+`results.json`. Leave the game windows alone meanwhile: real input takes control
 back from the test. Ctrl-C closes the client under way, and a target whose client is already running fails rather than
 start a second one. It runs on macOS and Linux; on Windows it can't yet stop a client, so it refuses to start.
 
@@ -123,7 +130,7 @@ Mac's OpenGL 4.1. Otherwise Windows and Linux are left to what players report, u
 
 Set `mod_version` in `blockpilot/gradle.properties`, add a `## <version> (<date>)` section to `CHANGELOG.md`, commit,
 and push a tag `v<version>`. The `release` workflow checks that the tag matches `mod_version`, builds and tests every
-target, and uploads the eighteen loader jars to CurseForge with
+target, and uploads the loader jars to CurseForge with
 [mod-publish-actions](https://github.com/sparten11740/mod-publish-actions); CurseForge has no loader for the vanilla
 agent. Once the uploads have gone through, it creates the GitHub release with the mod jars and the API jar. A version
 ending in `-alpha…` is a GitHub pre-release only, with no CurseForge uploads; one ending in `-beta…` goes to

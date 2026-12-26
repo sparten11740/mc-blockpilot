@@ -8,7 +8,7 @@ scripts, positions and predicates is in [command-language.md](command-language.m
 
 - `status`: one line with position, health, the crosshair target with the hit point `hit=u,v,w` in the block,
   velocity, vehicle, camera angles, a placed camera's position as `camera <x,y,z>` from the last frame, and more; from
-  1.21.11 a frame-rate cap the game puts on by itself, as `fps_cap=10(minimized)` or `fps_cap=60(menu)`.
+  1.21.5 a frame-rate cap the game puts on by itself, as `fps_cap=10(minimized)` or `fps_cap=60(menu)`.
 - `look [r]`: the blocks and entities around the player, or around a camera placed with `away`.
 - `entity e<id>|me [side=server]`: one entity's `e<id>`, position, yaw, pitch, velocity and age per tick; for a living
   entity its walk animation as `walk=<limb speed>` and `walk_pos=<swing position>`. `me` is the player. On the client
@@ -140,7 +140,7 @@ world`, snapshots) keep them. The log names what was put back. Names are those o
 from 1.21.11, where Fast, Fancy and Fabulous became presets, `graphicsPreset`, `cutoutLeaves` and `improvedTransparency`
 take the place of `graphicsMode`. A preset sets a dozen other options; `option reset` puts those back too. A change of
 `mipmapLevels`, or from 1.21.11 a preset that changes the mipmap level, anisotropy or texture filtering, reloads the
-textures: the loading screen shows for a few seconds, which `settled=` and `timeout=` don't count. From 1.21.11,
+textures: the loading screen shows for a few seconds, which `settled=` and `timeout=` don't count. From 1.21.2,
 `inactivityFpsLimit` is the game's frame-rate limit for an idle player: `afk`, the game's default, caps the frame rate
 at 30 after a minute without keyboard or mouse input and at 10 after ten minutes, and `minimized` lowers it only while
 the window is minimized. `afk` is lifted while an agent is present or a recording or `perf` capture runs. Each sound
@@ -201,7 +201,7 @@ taken for an agent's change.
 - `equip <item>`: puts on an armour item.
 - `open <pos>`: opens a container.
 - `take <item|s<i>> [n]`, `put <item|s<i>> [n]`: move items out of and into the open container.
-- `craft <item> [x<n>]`: crafts through the recipe book, in the 2x2 grid or at a table within 4 blocks. From 26.1 a
+- `craft <item> [x<n>]`: crafts through the recipe book, in the 2x2 grid or at a table within 4 blocks. From 1.21.2 a
   client on a remote server knows only unlocked recipes, so there `craft` finds only those.
 
 ## gui
@@ -317,8 +317,8 @@ Names of captures, recordings and snapshots use letters, digits, `_`, `.`, `+` a
 - `tick freeze|unfreeze|step <n>|rate <tps>|query`. 1.20.1 has no tick rate manager, which came with `/tick` in 1.20.3,
   so there Blockpilot runs its own port of it, which skips and times the same things; the client follows its rate too.
 - `gametest run <selector>`: runs the game's own GameTests whose ids match the selector, `*` for any run of characters:
-  `namespace:path` on 26.x, from data packs and mods (`gametest run mymod:*`), and `class.method` in lower case on
-  1.20.1 and 1.21.1, registered by mods (`gametest run mymod.*`). The tests build their structures beside the player, as
+  `namespace:path` from 1.21.5, from data packs and mods (`gametest run mymod:*`), and lowercase `class.method`
+  through 1.21.4, registered by mods (`gametest run mymod.*`). The tests build their structures beside the player, as
   `/test run` does, and `server test clearall` removes them. It answers once every test has ended, `passed=` and
   `failed=` with a row per test, `passed`, or `failed` and its message; `err no_test` when nothing matches. NeoForge
   runs GameTests only in a development environment started with `-Dneoforge.enableGameTest=true` (Blockpilot's dev runs
@@ -343,7 +343,7 @@ needs full isolation.
   - the block changes the integrated server sends to clients per block, block entity and sub-level, and the 50
     busiest positions (absolute, in the plot aboard a sub-level; the overview's `change at` rows; changes at positions
     past the first 65,536 a capture sees count as `block_change_positions_untracked`);
-  - FPS and 1% low, from 1.21.11 with the frames the game capped by itself (`capped=minimized:812`), time per
+  - FPS and 1% low, from 1.21.5 with the frames the game capped by itself (`capped=minimized:812`), time per
     block-entity and entity type, per renderer, per particle type with live counts and the mod and class that spawned
     them, or for those the server sent `server` and, in singleplayer, the mod and class that sent them, and per render
     stage on NeoForge and Forge;

@@ -326,7 +326,7 @@ the system has none. The debug screen SHALL stay as it was.
   succeeds
 
 ### Requirement: No idle frame-rate limit during a capture
-From 1.21.11 on, while a capture runs, the game's frame-rate limit for a player
+From 1.21.2 on, while a capture runs, the game's frame-rate limit for a player
 without keyboard or mouse input SHALL NOT apply, also once no agent is present.
 The caps for a minimized window and for a menu outside a world, and `maxFps`,
 still apply.
@@ -338,7 +338,7 @@ still apply.
   for `afk`
 
 ### Requirement: Frames under the game's own cap
-From 1.21.11 on, the summary SHALL count the frames the game drew while it
+From 1.21.5 on, the summary SHALL count the frames the game drew while it
 capped the frame rate by itself, by reason as `status` names it, in
 `client.capped`: `minimized` for a minimized window, `menu` for a menu outside
 a world. It is empty when no frame was capped. The `perf stop` line SHALL

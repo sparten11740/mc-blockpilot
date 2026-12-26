@@ -40,8 +40,8 @@ legacyForge {
 }
 ```
 
-Fabric Loom (from 26.1, whose Loom doesn't remap mods, `localRuntime` instead of `modLocalRuntime`; on 1.20.1 and
-1.21.11 as on 1.21.1):
+With Fabric Loom, use `modLocalRuntime` through 1.21.11 and `localRuntime` from 26.1. Use the exact Minecraft
+version in the Maven coordinate even when several releases share a download.
 
 ```kotlin
 dependencies {

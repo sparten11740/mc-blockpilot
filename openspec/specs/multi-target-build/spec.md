@@ -11,16 +11,28 @@ and new targets can be added without forking the code.
 ### Requirement: One jar per target from one source tree
 The build SHALL produce one mod jar for each configured `<minecraft>-<loader>`
 target from a single shared source tree. The targets are 1.20.1 on Fabric and
-Forge; 1.21, 1.21.1 and 1.21.11 on NeoForge and Fabric; and 26.1, 26.2, 26.3,
-26.4 and 26.4.1 on NeoForge, Fabric and vanilla. The `-vanilla` targets run
+Forge, 1.21–1.21.11 on NeoForge and Fabric, and 26.1.2–26.4.1 on NeoForge,
+Fabric and vanilla. The `-vanilla` targets run
 without a mod loader.
 
 #### Scenario: Full build produces every target
 - **WHEN** a developer runs the root build task
-- **THEN** a jar is produced for each of the twenty-three targets
+- **THEN** a jar is produced for each of the forty-one targets
 - **AND** each jar's file name includes the mod version, the Minecraft version
   and the loader (e.g. `blockpilot-0.1.0+26.1.2-fabric.jar`,
   `blockpilot-0.1.0+26.3-vanilla.jar`)
+
+#### Scenario: Shared release jars
+- **WHEN** a release collects the 1.21.2–1.21.3, 1.21.6–1.21.8 and
+  1.21.9–1.21.10 builds
+- **THEN** each range ships as one jar per loader, with both ends in its name
+  and all covered versions listed on CurseForge for non-alpha releases
+- **AND** each Minecraft version still has a dev run and a Maven coordinate
+
+#### Scenario: A shared range stops matching
+- **WHEN** a patch is missing from a shared range, or the jars differ in
+  anything beyond the Stonecutter and Loom manifest version stamps
+- **THEN** collection fails before any upload
 
 #### Scenario: Jar loads only on its own loader
 - **WHEN** the `1.21.1-fabric` jar is installed in a Fabric 1.21.1 client
@@ -207,7 +219,7 @@ assertion.
 #### Scenario: Every target passes
 - **WHEN** a developer runs the script with no arguments and every assertion
   holds
-- **THEN** it reports each of the twenty-three targets as passed and exits
+- **THEN** it reports each of the forty-one targets as passed and exits
   with 0
 
 #### Scenario: An assertion fails
@@ -394,7 +406,6 @@ nothing to CurseForge.
   and nothing is uploaded to CurseForge
 
 #### Scenario: The release check
-- **WHEN** the test script checks that every loader target has a CurseForge
-  row in the release workflow
-- **THEN** it passes with no row for a target built against a pre-release, and
-  fails if a target built against a release has none
+- **WHEN** the release script builds the CurseForge matrix
+- **THEN** every loader target built against a release has a version listed in
+  the matrix, and pre-release targets and vanilla agents have none

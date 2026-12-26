@@ -10,7 +10,7 @@ a script is a test as it stands.
 ## Blockpilot and Minecraft's GameTests
 
 Minecraft has its own test framework: GameTests, run with `/test`, registered by mods (NeoForge's `@GameTestHolder`,
-Fabric's `fabric-gametest` entrypoint) and, on 26.x, also written as data. A GameTest builds a structure on the
+Fabric's `fabric-gametest` entrypoint) and, from 1.21.5, also written as data. A GameTest builds a structure on the
 server, runs code or redstone in it and passes or fails. That makes it fast, repeatable and runnable on a headless
 server in CI, the right tool for what the server decides: block entities, redstone, mobs, recipes, loot.
 
@@ -98,8 +98,8 @@ entity's drift between the two.
 $B --json "gametest run mymod:*" | jq -e '.results[0].failed == 0'
 ```
 
-`gametest run` runs the GameTests whose ids match: `namespace:path` on 26.x (`minecraft:always_pass` is one to try),
-`class.method` in lower case on 1.21.1. It answers with `passed=` and `failed=` and a row per test, the failing ones
+`gametest run` runs the GameTests whose ids match: `namespace:path` from 1.21.5 (`minecraft:always_pass` is one to try),
+`class.method` in lower case through 1.21.4. It answers with `passed=` and `failed=` and a row per test, the failing ones
 with their message, and answers `ok` even when some failed, so the check above turns a failure into an exit code. On
 NeoForge, GameTests run only in a dev run started with `-Dneoforge.enableGameTest=true`, set next to the autojoin lines
 of [dev-environment.md](dev-environment.md):

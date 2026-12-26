@@ -11,12 +11,12 @@ It runs in the client, so a mod test can click a button, check the player's inve
 ## Install
 
 From [Releases](https://github.com/sparten11740/mc-blockpilot/releases), download the jar that matches
-your loader and **exact Minecraft version**.
+your loader and Minecraft version. A range in the filename includes both ends.
 
 | Minecraft | Builds |
 | --- | --- |
 | 1.20.1 | Fabric, Forge (also works on NeoForge 47.1) |
-| 1.21–1.21.11 (selected releases) | Fabric, NeoForge |
+| 1.21–1.21.11 | Fabric, NeoForge |
 | 26.1.2–26.4.1 | Fabric, NeoForge, vanilla |
 
 - **[With a mod loader](docs/connecting.md#with-a-mod-loader)**, put the jar in the client's `mods` folder.

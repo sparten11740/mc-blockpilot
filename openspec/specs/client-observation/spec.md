@@ -281,7 +281,7 @@ place of `graphicsMode`.
   `cutoutLeaves` and `improvedTransparency`
 
 ### Requirement: Idle frame-rate limit option
-From 1.21.11 on, `inactivityFpsLimit` SHALL set the game's frame-rate limit for
+From 1.21.2 on, `inactivityFpsLimit` SHALL set the game's frame-rate limit for
 an idle player: `afk`, the game's default, caps the frame rate at 30 after a
 minute without keyboard or mouse input and at 10 after ten minutes, and
 `minimized` lowers it only while the window is minimized. Blockpilot's `key`

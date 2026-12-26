@@ -121,7 +121,7 @@ The mod SHALL provide `select <slot|item>` (hotbar or move to hotbar), `swap
 `craft <item> [x<n>]` SHALL craft through the vanilla recipe-book placement
 mechanism. It uses the 2x2 inventory grid when the recipe fits, or an
 open/nearby crafting table (within 4 blocks), and fails with `err no_recipe`,
-`err missing <item> x<n>` or `err need_table`. From Minecraft 26.1 on, a
+`err missing <item> x<n>` or `err need_table`. From Minecraft 1.21.2 on, a
 client on a remote server knows only the recipes the player has unlocked, so
 there `craft` finds only those, and `help craft` says so. In singleplayer it
 finds every recipe, as on 1.21.1.
@@ -713,7 +713,7 @@ that face is hidden. A cell aboard a sub-level SHALL keep the first neighbour.
   face, and no cobblestone is placed
 
 ### Requirement: No idle frame-rate limit while an agent is present
-From 1.21.11 on, while an agent is present and agent control is on, the game's
+From 1.21.2 on, while an agent is present and agent control is on, the game's
 frame-rate limit for a player without keyboard or mouse input SHALL NOT apply,
 as an agent's commands other than `key` and `mouse` don't count as input. The
 caps for a minimized window and for a menu outside a world, and `maxFps`, still
