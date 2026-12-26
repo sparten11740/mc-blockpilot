@@ -28,7 +28,7 @@ The vanilla build runs as a Java agent. Use it only with a plain Minecraft insta
    Minecraft version ending in `-vanilla.jar`. Put it directly in the [game directory](#game-directory).
 2. In the Minecraft Launcher, open **Installations**, edit that installation and expand **More Options**.
 3. Append a space and `-javaagent:<filename>` to **JVM Arguments**, keeping the existing arguments. Use the actual
-   jar name, for example `-javaagent:blockpilot-1.12.0+26.4.1-vanilla.jar`.
+   jar name, for example `-javaagent:blockpilot-1.13.0+26.4.1-vanilla.jar`.
 4. Save and start the installation. If the versions don't match, the agent logs the version it needs and
    Minecraft starts without Blockpilot.
 

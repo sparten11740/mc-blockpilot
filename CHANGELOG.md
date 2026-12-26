@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.0 (2026-12-26)
+
+- **Minecraft 1.21.2–1.21.10** is now supported on Fabric and NeoForge. Blockpilot covers every release from
+  1.21 through 1.21.11 on both loaders.
+- **Shared downloads** cover 1.21.2–1.21.3, 1.21.6–1.21.8 and 1.21.9–1.21.10. For example, on 1.21.7 use your
+  loader’s 1.21.6–1.21.8 jar. On Fabric, install Fabric API for the version you play.
+- Fixed a startup crash in the Fabric 1.21.11 jar caused by the GPU timing hook.
+
 ## 1.12.0 (2026-12-25)
 
 - **Minecraft 26.4.1 on NeoForge:** a jar for 26.4.1 on NeoForge, built against NeoForge's beta for it, as the one for
