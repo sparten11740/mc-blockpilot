@@ -27,6 +27,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check release grouping
+        run: python3 -m unittest discover -s tools
       - name: List the targets
         id: list
         env:

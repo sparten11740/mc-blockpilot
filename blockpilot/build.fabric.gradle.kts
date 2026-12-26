@@ -25,7 +25,7 @@ val mixinConfigs = listOf("$modId.mixins.json", "$modId-fabric.mixins.json").fil
 }
 // Opens vanilla types NeoForge already makes public; one per version range, as the names differ between versions.
 // Its header names the namespace of its Mojang names: official where the game ships with them (26.x), named where Loom
-// maps the game to them. src/26.1 serves 1.21.11 too, so the build gives a copy the header of the node's own kind;
+// maps the game to them. src/26.1 serves 1.21.5 and up too, so the build gives a copy the header of the node's own kind;
 // Loom reads it while it sets the game up, before any task runs.
 val accessWidenerHeader = "accessWidener v2 " + if (loomx.isUnobfuscated) "official" else "named"
 val accessWidener = treeDir.resolve("src/${prop("version_sources")}/resources/$modId.accesswidener").let { source ->
@@ -129,7 +129,7 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
         "mod_version" to treeProp("mod_version"),
         "mod_license" to repoProp("mod_license"),
         "fabric_loader_min_version" to prop("fabric_loader_min_version"),
-        "fabric_api_version" to prop("fabric_api_version").substringBefore('+'),
+        "fabric_api_version" to (findProperty("fabric_api_min_version")?.toString() ?: prop("fabric_api_version")).substringBefore('+'),
         "minecraft_version_range" to prop("minecraft_version_range"),
         "java_version" to prop("java_version"),
         "mixin_configs" to mixinConfigs,

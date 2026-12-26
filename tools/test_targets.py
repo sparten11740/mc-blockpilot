@@ -4,7 +4,7 @@
     python3 tools/test_targets.py [--targets 26.3-fabric,26.2-neoforge] [--suite smoke|security|all] [--baritone]
         [--strict-skips] [--combine] [--list]
 
-It refuses to start if blockpilot/versions or the release workflow's rows disagree with settings.gradle.kts.
+It refuses to start if blockpilot/versions disagrees with settings.gradle.kts.
 
 One target at a time, from those in settings.gradle.kts: builds it with its unit tests, checks its jar, starts its dev
 client, runs tools/smoke_test.py in text and JSON mode, then tools/security_smoke_test.py, closes the client and checks
@@ -26,7 +26,7 @@ check that the client closes, as on 26.x Baritone keeps it from closing by itsel
 Ends with a table of the targets and exits non-zero if any assertion failed, naming the target and the assertion. A
 failure doesn't stop the targets after it. Logs, shapes and results are in build/test-targets/<target>/.
 
-A full run takes about 30 minutes. Leave the game windows alone meanwhile: real input takes control back from the test.
+Leave the game windows alone meanwhile: real input takes control back from the test.
 Only the client this script started is ever stopped, though a client still loading has no endpoint to be seen by, so
 don't start one by hand meanwhile. It runs on macOS and Linux.
 """
@@ -43,8 +43,8 @@ import time
 import zipfile
 
 import smoke_test
+from targets import ROOT, configured_targets, jar_path, node_dir, properties, target_list_problems
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 OUTPUT = os.path.join(ROOT, "build", "test-targets")
 GRADLE = os.path.join(ROOT, "gradlew")
 LOADERS = ("fabric", "forge", "neoforge", "vanilla")
@@ -80,63 +80,11 @@ class Result:
         return f"{len(self.held)}/{total}" + (f", {len(self.skipped)} skipped" if self.skipped else "")
 
 
-def configured_targets():
-    """The nodes settings.gradle.kts declares, in its order."""
-    with open(os.path.join(ROOT, "settings.gradle.kts"), encoding="utf-8") as source:
-        settings = source.read()
-    return [f"{minecraft}-{loader}"
-            for minecraft, loaders in re.findall(r'^\s*target\("([^"]+)", (.*)\)$', settings, re.MULTILINE)
-            for loader in re.findall(r'"(\w+)"', loaders)]
-
-
-def properties(path):
-    with open(path, encoding="utf-8") as source:
-        return dict(line.strip().split("=", 1) for line in source if "=" in line and not line.startswith("#"))
-
-
-def release_rows():
-    """The (minecraft, loader) pairs the release uploads to CurseForge."""
-    with open(os.path.join(ROOT, ".github", "workflows", "release.yml"), encoding="utf-8") as source:
-        return set(re.findall(r"^\s*- \{ minecraft: '?([^,']+)'?, loader: (\w+),", source.read(), re.MULTILINE))
-
-
-def target_list_problems(targets):
-    """Where versions/ and the release's rows disagree with settings.gradle.kts, whose targets are what this tests."""
-    versions = os.path.join(ROOT, "blockpilot", "versions")
-    # A removed target's folder can stay behind holding only its ignored run and build output.
-    folders = {name for name in os.listdir(versions)
-               if os.path.exists(os.path.join(versions, name, "gradle.properties"))}
-    problems = [f"{name} is in blockpilot/versions but not read from settings.gradle.kts; is its target( line wrapped?"
-                for name in sorted(folders - set(targets))]
-    problems += [f"{name} is in settings.gradle.kts but has no folder in blockpilot/versions"
-                 for name in sorted(set(targets) - folders)]
-    if problems:
-        return problems
-    # CurseForge has no game version for a pre-release such as 26.4-pre-3, so its jar ships on GitHub only.
-    expected = {(minecraft, target.rsplit("-", 1)[1]) for target in targets if not target.endswith("-vanilla")
-                for minecraft in [properties(os.path.join(node_dir(target), "gradle.properties"))["minecraft_version"]]
-                if "-" not in minecraft}
-    rows = release_rows()
-    problems += [f"release.yml has no row for {minecraft} {loader}" for minecraft, loader in sorted(expected - rows)]
-    problems += [f"release.yml has a row for {minecraft} {loader}, which isn't a target"
-                 for minecraft, loader in sorted(rows - expected)]
-    return problems
-
-
-def node_dir(target):
-    return os.path.join(ROOT, "blockpilot", "versions", target)
-
-
 def last_lines(path, pattern, count=6):
     """The last lines of a log that say what went wrong."""
     with open(path, encoding="utf-8", errors="replace") as source:
         matching = [line.strip() for line in source if re.search(pattern, line)]
     return " | ".join(line[:200] for line in matching[-count:]) or f"see {path}"
-
-
-def jar_path(minecraft, loader):
-    mod_version = properties(os.path.join(ROOT, "blockpilot", "gradle.properties"))["mod_version"]
-    return os.path.join(ROOT, "build", "libs", f"blockpilot-{mod_version}+{minecraft}-{loader}.jar")
 
 
 def check_jar(minecraft, loader, result, version_range):

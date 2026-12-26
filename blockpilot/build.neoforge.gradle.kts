@@ -100,7 +100,7 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
         "mod_version" to treeProp("mod_version"),
         "mod_license" to repoProp("mod_license"),
         "loader_version_range" to prop("loader_version_range"),
-        "neo_version" to prop("neo_version"),
+        "neo_version" to (findProperty("neo_min_version")?.toString() ?: prop("neo_version")),
         "minecraft_version_range" to prop("minecraft_version_range"),
         "mixin_configs" to mixinConfigs,
     )
