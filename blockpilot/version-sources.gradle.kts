@@ -20,6 +20,7 @@ val overrides = buildSet {
     }
 }
 val unused = buildSet {
+    if (primary == "26.1" && patch !in 6..8) addAll(listOf("CompileQueueAccessor", "SectionRenderDispatcherAccessor"))
     if (patch in 5..10) add("GraphicsPresetMixin")
     if (patch in 5..8) {
         addAll(listOf("ParticleGroupAccessor", "ParticleGroupMixin", "QuadParticleGroupMixin"))

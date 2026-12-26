@@ -5,6 +5,10 @@ import dev.blockpilot.api.Duration;
 import dev.blockpilot.api.Fields;
 import dev.blockpilot.api.Numbers;
 import dev.blockpilot.api.Result;
+//? if >=1.21.6 && <1.21.9 {
+/*import dev.blockpilot.mixin.CompileQueueAccessor;
+import dev.blockpilot.mixin.SectionRenderDispatcherAccessor;
+*///?}
 import dev.blockpilot.protocol.Engine;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
@@ -65,7 +69,20 @@ final class Settle implements Action, Engine.SelfTimed {
         int rendered = renderer.countRenderedSections();
         //?}
         int missing = missingChunks(Minecraft.getInstance());
-        boolean idle = ticks >= 2 && missing == 0 && dispatcher.isQueueEmpty() && rendered == lastRendered;
+        //? if >=1.21.6 && <1.21.9 {
+        /*// These versions remove cancelled tasks without decrementing the queue's cached size.
+        // Read the list under the lock used by add, poll and clear, leaving the game's counter alone.
+        var queue = ((SectionRenderDispatcherAccessor) dispatcher).blockpilot$compileQueue();
+        int pending;
+        synchronized (queue) {
+            pending = ((CompileQueueAccessor) queue).blockpilot$tasks().size();
+        }
+        pending += dispatcher.getToUpload();
+        boolean empty = pending == 0;
+        *///?} else {
+        boolean empty = dispatcher.isQueueEmpty();
+        //?}
+        boolean idle = ticks >= 2 && missing == 0 && empty && rendered == lastRendered;
         lastRendered = rendered;
         quiet = idle ? quiet + 1 : 0;
         double seconds = new Duration(ticks).seconds();
@@ -73,9 +90,9 @@ final class Settle implements Action, Engine.SelfTimed {
             return Result.ok(answer.get().put("settled", seconds, "settled=" + Numbers.format(seconds) + "s"));
         }
         if (ticks >= timeoutTicks) {
-            //? if >=1.21.6 {
+            //? if >=1.21.9 {
             /*int pending = dispatcher.getCompileQueueSize();
-            *///?} else {
+            *///?} else if <1.21.6 {
             int pending = dispatcher.getToBatchCount() + dispatcher.getToUpload();
             //?}
             Fields fields = answer.get().put("unsettled", true, "unsettled")
