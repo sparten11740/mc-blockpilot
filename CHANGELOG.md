@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.1 (2026-12-27)
+
+- Fixed a timeout in `settle` on Minecraft 1.21.6–1.21.8 (Fabric and NeoForge). Cancelled chunk builds could
+  make Blockpilot report pending work after rendering had finished.
+
 ## 1.13.0 (2026-12-26)
 
 - **Minecraft 1.21.2–1.21.10** is now supported on Fabric and NeoForge. Blockpilot covers every release from
